@@ -117,16 +117,16 @@ def main():
     rnd = random.Random(3)
     drips = ''.join(drip(x, y, min(30, max(20, run * 0.4)), rnd.randint(70, 200)) for x, y, run in spots)
     art = f'<path d="{letters}" fill="url(#gold)"/>{drips}'
-    with open(os.path.join(OUT, 'stripey-logo.svg'), 'w') as fh:
+    with open(os.path.join(OUT, 'stripey-drip-logo.svg'), 'w') as fh:
         fh.write(doc(W, H, art))
-    with open(os.path.join(OUT, 'stripey-logo-on-black.svg'), 'w') as fh:
+    with open(os.path.join(OUT, 'stripey-drip-logo-on-black.svg'), 'w') as fh:
         fh.write(doc(W, H, art, BLACK))
     # App icon: the drippy "S" alone, centered on black.
     s_path = text_path('S', 640, 512, 650)
     s_drips = ''.join(drip(x, y, w, l) for x, y, w, l in S_DRIPS)
     icon = (f'<radialGradient id="glow" cx="0.5" cy="0.35" r="0.8"><stop offset="0" stop-color="#2B2824"/>'
             f'<stop offset="1" stop-color="{BLACK}"/></radialGradient>')
-    with open(os.path.join(OUT, 'stripey-app-icon.svg'), 'w') as fh:
+    with open(os.path.join(OUT, 'stripey-drip-app-icon.svg'), 'w') as fh:
         fh.write(doc(1024, 1024, f'<defs>{icon}</defs><rect width="1024" height="1024" fill="url(#glow)"/>'
                                  f'<path d="{s_path}" fill="url(#gold)"/>{s_drips}'))
     print('drips at', spots)

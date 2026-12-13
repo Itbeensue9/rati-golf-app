@@ -7,11 +7,15 @@
 `svg/` files scale to any size (print, embroidery quotes). `png/` files are 1024px (wordmark 1600px).
 Regenerate with `python3 branding/make_logos.py` (needs `pip install fonttools` and `npm install`).
 
-## Current logo: drippy "Stripey"
+## Current logo: wildstyle "Stripey" (option A)
 
-- `stripey-logo` – gold graffiti "Stripey" with paint drips (transparent and on-black). Used in the app.
-- `stripey-app-icon` – the drippy "S" on black. The phone app icon.
-- `stripey-instagram-post` (1080×1080), `stripey-instagram-portrait` (1080×1350), `stripey-instagram-story` (1080×1920).
+- `stripey-logo` – sharp, angular graffiti "Stripey" with blade spikes and an arrow, ivory-to-gold fill, black outline, gold rim, 3D gold drop. Used in the app.
+- `stripey-app-icon` – the bladed "S". The phone app icon.
+- `stripey-instagram-post` (1080×1080), `-portrait` (1080×1350), `-story` (1080×1920).
+- Made by `make_wildstyle_logo.py`. Letters: Bangers (SIL Open Font License, free for commercial use).
 
-Lettering: Sedgwick Ave Display (SIL Open Font License, free for commercial use) with drips added by `make_drip_logo.py`.
-The crest and serif wordmark above are kept as alternates.
+## Option B: drippy "Stripey"
+
+- `stripey-drip-*` files, made by `make_drip_logo.py`. Letters: Sedgwick Ave Display (SIL Open Font License).
+
+`stripey-options.png` shows both side by side. The crest and serif wordmark above are older alternates.

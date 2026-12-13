@@ -20,7 +20,7 @@ export default function Home() {
     <Screen>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>
-      <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 230, height: 111, marginLeft: -6, marginBottom: space(4) }} />
+      <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 270, height: 137, marginLeft: -4, marginTop: space(1), marginBottom: space(3) }} />
 
       {/* What's new: red highlight so updates are hard to miss */}
       {latest ? (

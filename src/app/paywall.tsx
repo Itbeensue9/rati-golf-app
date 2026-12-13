@@ -25,7 +25,7 @@ export default function Paywall() {
   const [plan, setPlan] = useState('year');
   return (
     <Screen edges={['bottom']}>
-      <Image source={require('../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ alignSelf: 'center', width: 260, height: 126, marginBottom: space(3) }} />
+      <Image source={require('../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ alignSelf: 'center', width: 300, height: 152, marginBottom: space(3) }} />
       <Text style={[styles.title, { textAlign: 'center' }]}>Join {APP_NAME}</Text>
       <Text style={[styles.muted, { textAlign: 'center', marginBottom: space(5) }]}>Hit it farther and straighter, with a coach in your pocket.</Text>
       {perks.map((p) => (
