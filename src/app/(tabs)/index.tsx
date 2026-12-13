@@ -19,13 +19,8 @@ export default function Home() {
   return (
     <Screen>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
-      <View style={[styles.row, { gap: space(3), marginBottom: space(5) }]}>
-        <Image source={require('../../../assets/crest.png')} style={{ width: 56, height: 56 }} />
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>
-          <Text style={styles.title}>{APP_NAME}</Text>
-        </View>
-      </View>
+      <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>
+      <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 230, height: 111, marginLeft: -6, marginBottom: space(4) }} />
 
       {/* What's new: red highlight so updates are hard to miss */}
       {latest ? (
