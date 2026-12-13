@@ -158,15 +158,35 @@ def android_foreground():
                None, defs('texa', wobble=4, cut=7.4))
 
 
-os.makedirs(OUT, exist_ok=True)
-files = {}
-for key, fn in {'clubhouse': clubhouse, 'signature': signature, 'patch': patch}.items():
-    files[f'crafted-{key}.svg'] = fn()
-    files[f'crafted-{key}-on-black.svg'] = fn(BLACK)
-    files[f'crafted-{key}-on-cream.svg'] = fn(CREAM, BLACK, '#8A6A34')
-files['crafted-app-icon.svg'] = icon()
-files['crafted-android-foreground.svg'] = android_foreground()
-for name, data in files.items():
-    with open(os.path.join(OUT, name), 'w') as fh:
-        fh.write(data)
-    print('wrote', name)
+def sharp(svg_text):
+    """Crisp version: same artwork without the print texture (clean, sharp edges)."""
+    import re
+    svg_text = re.sub(r' filter="url\(#[^)]+\)"', '', svg_text)
+    return re.sub(r'<filter id=.*?</filter>', '', svg_text, flags=re.S)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    files = {}
+    for key, fn in {'clubhouse': clubhouse, 'signature': signature, 'patch': patch}.items():
+        files[f'crafted-{key}.svg'] = fn()
+        files[f'crafted-{key}-on-black.svg'] = fn(BLACK)
+        files[f'crafted-{key}-on-cream.svg'] = fn(CREAM, BLACK, '#8A6A34')
+    files['crafted-app-icon.svg'] = icon()
+    files['crafted-android-foreground.svg'] = android_foreground()
+    for name, data in files.items():
+        with open(os.path.join(OUT, name), 'w') as fh:
+            fh.write(data)
+        print('wrote', name)
+
+    # Sharp (no texture) versions of the clubhouse logo and icon, used in the app and the social pack
+    for name in ['crafted-clubhouse.svg', 'crafted-clubhouse-on-black.svg', 'crafted-clubhouse-on-cream.svg',
+                 'crafted-app-icon.svg', 'crafted-android-foreground.svg']:
+        out = name.replace('crafted-', 'sharp-')
+        with open(os.path.join(OUT, out), 'w') as fh:
+            fh.write(sharp(files[name]))
+        print('wrote', out)
+
+
+if __name__ == '__main__':
+    main()

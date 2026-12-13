@@ -52,3 +52,11 @@ light print texture (slightly uneven edges and small ink gaps):
 
 App icon: the heavy "s" with a gold ball. Files: `svg/crafted-*.svg`, `png/crafted-*.png`
 (transparent, on black, on cream, Instagram post / portrait / story) and `png/crafted-options.png`.
+
+## Sharp logo and social pack
+
+Rati picked the Clubhouse logo and asked for sharper lettering, so `make_crafted_logos.py` also writes
+`svg/sharp-*.svg`: the same artwork without the print texture. The app now uses the sharp version.
+
+`make_social_pack.mjs` builds `social-pack/`: profile pictures, logo posts, launch posts (4:5), stories,
+four story highlight covers, X header, YouTube banner, Facebook cover and a brand board (colours and fonts).
