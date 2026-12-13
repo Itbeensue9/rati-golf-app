@@ -40,3 +40,15 @@ Rati moved away from the graffiti looks toward something serious, elegant and mi
 Files: `svg/minimal-*.svg`, `png/minimal-*.png` (transparent, on black, black ink for white backgrounds,
 Instagram post / portrait / story), and `png/minimal-options.png` side by side.
 The graffiti options (A to D) above are kept for reference only.
+
+## Crafted logos (current brand)
+
+The minimal set looked too generic, so `make_crafted_logos.py` makes bolder, hand-made feeling marks with a
+light print texture (slightly uneven edges and small ink gaps):
+
+1. **Clubhouse** (in the app now): heavy lowercase serif "stripey" (Fraunces Black), tight spacing, a golf ball as the dot of the i.
+2. **Signature**: script "Stripey" (Yellowtail) with a gold underline that finishes as a ball flight.
+3. **Patch**: condensed STRIPEY (Anton) in a stitched badge, for hats and bags.
+
+App icon: the heavy "s" with a gold ball. Files: `svg/crafted-*.svg`, `png/crafted-*.png`
+(transparent, on black, on cream, Instagram post / portrait / story) and `png/crafted-options.png`.
