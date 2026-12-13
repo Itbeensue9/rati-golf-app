@@ -160,11 +160,11 @@ export function Avatar({ profile, size = 32 }: { profile?: Profile; size?: numbe
   );
 }
 
-/** Rich gradient "artwork" used until real video thumbnails exist. */
-export function Artwork({ color, children, style }: { color: string; children?: ReactNode; style?: ViewStyle }) {
+/** Uniform charcoal-and-gold "artwork" used until real video thumbnails exist. */
+export function Artwork({ children, style }: { children?: ReactNode; style?: ViewStyle }) {
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline }, style]}>
-      <LinearGradient colors={[color, '#0B0B0B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[colors.artTop, colors.artBottom]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={['rgba(201,169,110,0.18)', 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.7 }} style={StyleSheet.absoluteFill} />
       {children}
     </View>
@@ -172,9 +172,9 @@ export function Artwork({ color, children, style }: { color: string; children?: 
 }
 
 /** Stand-in for a video thumbnail until real videos are connected. */
-export function Thumb({ color, icon, size = 76, label }: { color: string; icon: string; size?: number; label?: string }) {
+export function Thumb({ icon, size = 76, label }: { icon: string; size?: number; label?: string }) {
   return (
-    <Artwork color={color} style={{ width: size, height: size, borderRadius: radius.md }}>
+    <Artwork style={{ width: size, height: size, borderRadius: radius.md }}>
       <Ionicons name={icon as IconName} size={size * 0.34} color={colors.accent} />
       {label ? (
         <View style={{ position: 'absolute', bottom: 5, right: 5, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 }}>
@@ -212,7 +212,7 @@ export function CourseRow({ course }: { course: Course }) {
   const { watchedLessonIds } = useStore();
   const newCount = course.lessonIds.filter((id) => getLesson(id)?.isNew && !watchedLessonIds.has(id)).length;
   return (
-    <ListRow left={<Thumb color={course.color} icon={cat?.icon ?? 'play'} />} onPress={() => router.push(`/course/${course.id}`)}>
+    <ListRow left={<Thumb icon={cat?.icon ?? 'play'} />} onPress={() => router.push(`/course/${course.id}`)}>
       <Text style={styles.rowTitle}>{course.title}</Text>
       <Text style={styles.rowSub} numberOfLines={1}>{course.subtitle}</Text>
       <Text style={styles.metaText}>{course.lessonIds.length} lessons · {course.level}</Text>
@@ -226,7 +226,7 @@ export function CourseCard({ course }: { course: Course }) {
   const cat = getCategory(course.categoryId);
   return (
     <Pressable onPress={() => router.push(`/course/${course.id}`)} style={{ width: 200, marginRight: space(3) }}>
-      <Artwork color={course.color} style={{ height: 124, borderRadius: radius.md }}>
+      <Artwork style={{ height: 124, borderRadius: radius.md }}>
         <Ionicons name={(cat?.icon ?? 'play') as IconName} size={34} color={colors.accent} />
       </Artwork>
       <Text style={[styles.rowTitle, { marginTop: space(2) }]} numberOfLines={1}>{course.title}</Text>

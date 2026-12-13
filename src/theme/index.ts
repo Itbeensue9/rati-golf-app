@@ -16,6 +16,9 @@ export const colors = {
   warn: '#A9A398',
   warnSoft: 'rgba(169,163,152,0.14)',
   white: '#FFFFFF',
+  // Course artwork: one warm charcoal gradient for every course, so the app stays uniform.
+  artTop: '#2B2824',
+  artBottom: '#0E0E0E',
   // The one "pop" color: only for things that need your attention
   // (unread dots, notification counts, "New" tags).
   alert: '#FF3B3B',

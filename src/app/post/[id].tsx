@@ -44,7 +44,7 @@ export default function PostScreen() {
         </View>
       </View>
       <Text style={[styles.title, { fontSize: 24, marginTop: space(4) }]}>{post.title}</Text>
-      <Text style={[styles.body, { marginTop: space(2), color: '#D6D6DA' }]}>{post.body}</Text>
+      <Text style={[styles.body, { marginTop: space(2), color: '#DCD6CC' }]}>{post.body}</Text>
       {post.hasSwingVideo ? <View style={{ marginTop: space(4) }}><VideoPlaceholder title="Swing video" /></View> : null}
       <View style={[styles.row, { marginTop: space(4), gap: space(4) }]}>
         <VoteButton id={post.id} count={post.upvotes} />
@@ -57,7 +57,7 @@ export default function PostScreen() {
         const coach = isCoach(a.authorId);
         const linked = a.linkedLessonId ? getLesson(a.linkedLessonId) : undefined;
         return (
-          <View key={a.id} style={{ paddingVertical: space(4), borderBottomWidth: 0.5, borderBottomColor: '#2A2A2F' }}>
+          <View key={a.id} style={{ paddingVertical: space(4), borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
             <View style={[styles.row, { gap: space(3) }]}>
               <Avatar profile={p} size={36} />
               <View style={{ flex: 1 }}>

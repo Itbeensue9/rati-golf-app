@@ -28,7 +28,6 @@ export type Course = {
   title: string;
   subtitle: string;
   level: 'Beginner' | 'Intermediate' | 'Advanced' | 'All levels';
-  color: string;
   flagship?: boolean;
   lessonIds: string[];
 };

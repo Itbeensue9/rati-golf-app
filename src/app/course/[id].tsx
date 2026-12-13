@@ -18,7 +18,7 @@ export default function CourseScreen() {
 
   return (
     <Screen edges={[]}>
-      <Artwork color={course.color} style={{ height: 190, borderRadius: radius.lg }}>
+      <Artwork style={{ height: 190, borderRadius: radius.lg }}>
         <Ionicons name={(cat?.icon ?? 'play') as IconName} size={52} color={colors.accent} />
       </Artwork>
       <Text style={[styles.title, { marginTop: space(5) }]}>{course.title}</Text>
@@ -35,7 +35,7 @@ export default function CourseScreen() {
         return (
           <ListRow
             key={l.id}
-            left={<Thumb color={course.color} icon={watched ? 'checkmark' : 'play'} size={64} label={`${l.minutes}:00`} />}
+            left={<Thumb icon={watched ? 'checkmark' : 'play'} size={64} label={`${l.minutes}:00`} />}
             onPress={() => router.push(open ? `/lesson/${l.id}` : '/paywall')}
             right={<Ionicons name={open ? 'chevron-forward' : 'lock-closed-outline'} size={20} color={open ? colors.textMuted : colors.gold} />}
           >

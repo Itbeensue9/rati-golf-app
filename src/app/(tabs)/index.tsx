@@ -38,7 +38,7 @@ export default function Home() {
 
       {/* Flagship course */}
       <Pressable onPress={() => router.push(`/course/${flagship.id}`)}>
-        <Artwork color={flagship.color} style={{ borderRadius: radius.lg, padding: space(5), paddingTop: space(6), alignItems: 'stretch', justifyContent: 'flex-start' }}>
+        <Artwork style={{ borderRadius: radius.lg, padding: space(5), paddingTop: space(6), alignItems: 'stretch', justifyContent: 'flex-start' }}>
           <Text style={{ color: colors.accent, fontSize: 11, fontFamily: fonts.medium, letterSpacing: 2, textTransform: 'uppercase' }}>The flagship course</Text>
           <Text style={{ color: colors.text, fontSize: 34, lineHeight: 40, fontFamily: fonts.display, marginTop: space(3) }}>{flagship.title}</Text>
           <Text style={{ color: '#CFC8BC', fontSize: 16, fontFamily: fonts.displayItalic, marginTop: space(2) }}>{flagship.subtitle}</Text>
