@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
 import { APP_NAME, COACH_NAME } from '../config';
 import { useStore } from '../state/AppStore';
-import { colors, radius, space } from '../theme';
+import { colors, fonts, radius, space } from '../theme';
 
 const perks = [
   'Every course, including the full Bomb Your Driver program',
@@ -39,7 +39,7 @@ export default function Paywall() {
       <View style={{ gap: space(3), marginVertical: space(5) }}>
         {plans.map((p) => (
           <Pressable key={p.id} onPress={() => setPlan(p.id)} style={{ borderRadius: radius.md, borderWidth: 2, borderColor: plan === p.id ? colors.accent : colors.border, backgroundColor: colors.surface, padding: space(4) }}>
-            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>{p.label} · {p.price}</Text>
+            <Text style={{ color: colors.text, fontFamily: fonts.semibold, fontSize: 16 }}>{p.label} · {p.price}</Text>
             <Text style={styles.metaText}>{p.note}</Text>
           </Pressable>
         ))}

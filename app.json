@@ -29,7 +29,8 @@
         {
           "asyncRoutes": false
         }
-      ]
+      ],
+      "expo-font"
     ],
     "scheme": "rangerats"
   }

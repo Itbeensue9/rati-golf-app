@@ -6,7 +6,7 @@ import { Avatar, Button, Chip, Screen, SectionHeader, StatusPill, VideoPlacehold
 import { COACH_NAME } from '../../config';
 import { lessons } from '../../data/sample';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../../state/AppStore';
-import { colors, radius, space } from '../../theme';
+import { colors, fonts, radius, space } from '../../theme';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,7 +73,7 @@ export default function PostScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.metaText}>Watch the lesson</Text>
-                  <Text style={{ color: colors.text, fontWeight: '600' }}>{linked.title}</Text>
+                  <Text style={{ color: colors.text, fontFamily: fonts.semibold }}>{linked.title}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </Pressable>

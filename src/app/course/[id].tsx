@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles, type IconName } from '../../components/ui';
+import { Text, View } from 'react-native';
+import { Artwork, Button, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles, type IconName } from '../../components/ui';
 import { lessons } from '../../data/sample';
 import { getCategory, getCourse, useStore } from '../../state/AppStore';
-import { colors, radius, space } from '../../theme';
+import { colors, fonts, radius, space } from '../../theme';
 
 export default function CourseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,12 +18,11 @@ export default function CourseScreen() {
 
   return (
     <Screen edges={[]}>
-      <View style={{ height: 170, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: course.color, opacity: 0.45 }]} />
-        <Ionicons name={(cat?.icon ?? 'play') as IconName} size={56} color={colors.white} />
-      </View>
+      <Artwork color={course.color} style={{ height: 190, borderRadius: radius.lg }}>
+        <Ionicons name={(cat?.icon ?? 'play') as IconName} size={52} color={colors.accent} />
+      </Artwork>
       <Text style={[styles.title, { marginTop: space(5) }]}>{course.title}</Text>
-      <Text style={[styles.muted, { marginTop: 4 }]}>{course.subtitle}</Text>
+      <Text style={[styles.muted, { marginTop: 4, fontFamily: fonts.displayItalic, fontSize: 17 }]}>{course.subtitle}</Text>
       <View style={[styles.row, { marginTop: space(3), flexWrap: 'wrap' }]}>
         <StatusPill label={course.level} tone="accent" />
         <Text style={styles.metaText}>{list.length} lessons · {total} min · {done} done</Text>

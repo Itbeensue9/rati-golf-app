@@ -8,7 +8,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyl
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Course, Post, Profile } from '../data/types';
 import { getCategory, getProfile, isCoach, timeAgo, useStore } from '../state/AppStore';
-import { colors, radius, space } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, fonts, radius, space } from '../theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -63,7 +64,7 @@ export function UnderlineTabs<T extends string>({ tabs, value, onChange }: { tab
         const on = t.id === value;
         return (
           <Pressable key={t.id} onPress={() => onChange(t.id)} style={{ marginRight: space(7), paddingBottom: space(2) }}>
-            <Text style={{ color: on ? colors.text : colors.textMuted, fontSize: 17, fontWeight: on ? '700' : '500' }}>{t.label}</Text>
+            <Text style={{ color: on ? colors.text : colors.textMuted, fontSize: 16, fontFamily: on ? fonts.semibold : fonts.body }}>{t.label}</Text>
             <View style={{ height: 3, borderRadius: 2, marginTop: space(2), backgroundColor: on ? colors.accent : 'transparent' }} />
           </Pressable>
         );
@@ -75,8 +76,8 @@ export function UnderlineTabs<T extends string>({ tabs, value, onChange }: { tab
 export function SearchBar({ value, onChangeText, placeholder }: { value: string; onChangeText: (t: string) => void; placeholder: string }) {
   return (
     <View style={styles.search}>
-      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.text, fontSize: 16, paddingVertical: space(3.5) }} />
-      <Ionicons name="funnel" size={18} color={colors.textMuted} />
+      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.textMuted} style={{ flex: 1, color: colors.text, fontSize: 15, paddingVertical: space(3.5), fontFamily: fonts.body }} />
+      <Ionicons name="options-outline" size={20} color={colors.textMuted} />
     </View>
   );
 }
@@ -126,7 +127,7 @@ export function StatusPill({ label, tone = 'accent' }: { label: string; tone?: T
   return (
     <View style={[styles.statusPill, { backgroundColor: bg }]}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: fg }} />
-      <Text style={{ color: fg, fontSize: 13, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: fg, fontSize: 12, fontFamily: fonts.medium, letterSpacing: 0.3 }}>{label}</Text>
     </View>
   );
 }
@@ -135,7 +136,18 @@ export function Avatar({ profile, size = 32 }: { profile?: Profile; size?: numbe
   const initials = (profile?.name ?? '?').split(' ').map((w) => w[0]).join('').slice(0, 2);
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: profile?.isCoach ? 2 : 0, borderColor: colors.gold }}>
-      <Text style={{ color: profile?.avatarColor ?? colors.text, fontWeight: '700', fontSize: size * 0.36 }}>{initials}</Text>
+      <Text style={{ color: profile?.isCoach ? colors.accent : colors.text, fontFamily: fonts.display, fontSize: size * 0.38 }}>{initials}</Text>
+    </View>
+  );
+}
+
+/** Rich gradient "artwork" used until real video thumbnails exist. */
+export function Artwork({ color, children, style }: { color: string; children?: ReactNode; style?: ViewStyle }) {
+  return (
+    <View style={[{ overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline }, style]}>
+      <LinearGradient colors={[color, '#0B0B0B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(201,169,110,0.18)', 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.7 }} style={StyleSheet.absoluteFill} />
+      {children}
     </View>
   );
 }
@@ -143,15 +155,14 @@ export function Avatar({ profile, size = 32 }: { profile?: Profile; size?: numbe
 /** Stand-in for a video thumbnail until real videos are connected. */
 export function Thumb({ color, icon, size = 76, label }: { color: string; icon: string; size?: number; label?: string }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: colors.surface, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: color, opacity: 0.35 }]} />
-      <Ionicons name={icon as IconName} size={size * 0.38} color={colors.white} />
+    <Artwork color={color} style={{ width: size, height: size, borderRadius: radius.md }}>
+      <Ionicons name={icon as IconName} size={size * 0.34} color={colors.accent} />
       {label ? (
         <View style={{ position: 'absolute', bottom: 5, right: 5, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 }}>
-          <Text style={{ color: colors.white, fontSize: 11, fontWeight: '600' }}>{label}</Text>
+          <Text style={{ color: colors.white, fontSize: 11, fontFamily: fonts.medium }}>{label}</Text>
         </View>
       ) : null}
-    </View>
+    </Artwork>
   );
 }
 
@@ -172,7 +183,7 @@ export function VoteButton({ id, count }: { id: string; count: number }) {
   return (
     <Pressable onPress={() => toggleVote(id)} hitSlop={10} style={[styles.row, { gap: 4 }]}>
       <Ionicons name={on ? 'arrow-up-circle' : 'arrow-up-circle-outline'} size={22} color={on ? colors.accent : colors.textMuted} />
-      <Text style={{ color: on ? colors.accent : colors.textMuted, fontWeight: '600', fontSize: 14 }}>{count}</Text>
+      <Text style={{ color: on ? colors.accent : colors.textMuted, fontFamily: fonts.medium, fontSize: 14 }}>{count}</Text>
     </Pressable>
   );
 }
@@ -193,10 +204,9 @@ export function CourseCard({ course }: { course: Course }) {
   const cat = getCategory(course.categoryId);
   return (
     <Pressable onPress={() => router.push(`/course/${course.id}`)} style={{ width: 200, marginRight: space(3) }}>
-      <View style={{ height: 112, borderRadius: radius.md, backgroundColor: colors.surface, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: course.color, opacity: 0.35 }]} />
-        <Ionicons name={(cat?.icon ?? 'play') as IconName} size={36} color={colors.white} />
-      </View>
+      <Artwork color={course.color} style={{ height: 124, borderRadius: radius.md }}>
+        <Ionicons name={(cat?.icon ?? 'play') as IconName} size={34} color={colors.accent} />
+      </Artwork>
       <Text style={[styles.rowTitle, { marginTop: space(2) }]} numberOfLines={1}>{course.title}</Text>
       <Text style={styles.metaText}>{course.lessonIds.length} lessons · {course.level}</Text>
     </Pressable>
@@ -225,7 +235,7 @@ export function PostRow({ post }: { post: Post }) {
         {coachAnswered ? (
           <StatusPill label="Coach answered" tone="gold" />
         ) : postAnswers.length ? (
-          <StatusPill label={`${postAnswers.length} answer${postAnswers.length > 1 ? 's' : ''}`} tone="accent" />
+          <StatusPill label={`${postAnswers.length} answer${postAnswers.length > 1 ? 's' : ''}`} tone="muted" />
         ) : (
           <StatusPill label="Waiting for answers" tone="warn" />
         )}
@@ -250,32 +260,32 @@ export function VideoPlaceholder({ title, locked, onPress }: { title: string; lo
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: space(4), paddingBottom: 130 },
-  title: { color: colors.text, fontSize: 30, fontWeight: '700', letterSpacing: -0.5 },
-  muted: { color: colors.textMuted, fontSize: 15, lineHeight: 21 },
-  body: { color: colors.text, fontSize: 16, lineHeight: 23 },
-  link: { color: colors.accent, fontWeight: '600', fontSize: 15 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space(7), marginBottom: space(3) },
-  sectionTitle: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.3 },
+  muted: { color: colors.textMuted, fontSize: 15, lineHeight: 22, fontFamily: fonts.body },
+  body: { color: colors.text, fontSize: 16, lineHeight: 25, fontFamily: fonts.body },
+  link: { color: colors.accent, fontFamily: fonts.medium, fontSize: 14, letterSpacing: 0.3 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: space(9), marginBottom: space(3) },
+  sectionTitle: { color: colors.text, fontSize: 22, fontFamily: fonts.display },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space(4) },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(4), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#2A2A2F' },
-  rowTitle: { color: colors.text, fontSize: 17, fontWeight: '500' },
-  rowSub: { color: colors.textMuted, fontSize: 15 },
-  metaText: { color: colors.textMuted, fontSize: 13 },
-  iconPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.pill, paddingVertical: space(3), paddingHorizontal: space(2), borderWidth: 1, borderColor: colors.border },
-  actionPill: { backgroundColor: colors.surface, borderRadius: radius.pill, paddingVertical: space(3.5), paddingHorizontal: space(5), borderWidth: 1, borderColor: colors.border },
-  actionPillText: { color: colors.accent, fontWeight: '600', fontSize: 16 },
-  search: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, paddingHorizontal: space(4), marginBottom: space(3) },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space(4), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(4.5), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  rowTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.medium, lineHeight: 22 },
+  rowSub: { color: colors.textMuted, fontSize: 14, fontFamily: fonts.body },
+  metaText: { color: colors.textMuted, fontSize: 13, fontFamily: fonts.body },
+  iconPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.pill, paddingVertical: space(3), paddingHorizontal: space(2), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline },
+  actionPill: { backgroundColor: colors.surface, borderRadius: radius.pill, paddingVertical: space(3.5), paddingHorizontal: space(5), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline },
+  actionPillText: { color: colors.accent, fontFamily: fonts.medium, fontSize: 15, letterSpacing: 0.3 },
+  search: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, paddingHorizontal: space(4), marginBottom: space(3), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: 5, alignSelf: 'flex-start' },
   button: { flexDirection: 'row', gap: space(2), alignItems: 'center', justifyContent: 'center', paddingVertical: space(3.5), paddingHorizontal: space(5), borderRadius: radius.pill },
   buttonPrimary: { backgroundColor: colors.accent },
-  buttonGhost: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  buttonText: { fontWeight: '700', fontSize: 16 },
-  chip: { paddingHorizontal: space(3.5), paddingVertical: space(2), borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, marginRight: space(2) },
+  buttonGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.hairline },
+  buttonText: { fontFamily: fonts.semibold, fontSize: 15, letterSpacing: 0.3 },
+  chip: { paddingHorizontal: space(3.5), paddingVertical: space(2), borderRadius: radius.pill, backgroundColor: 'transparent', borderWidth: StyleSheet.hairlineWidth, borderColor: '#3A3630', marginRight: space(2) },
   chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-  chipText: { color: colors.text, fontWeight: '500', fontSize: 14 },
-  video: { aspectRatio: 16 / 9, backgroundColor: colors.surface, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space(3) },
-  videoText: { color: colors.textMuted, fontWeight: '500' },
-  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.md, padding: space(4), fontSize: 16, marginBottom: space(4) },
-  label: { color: colors.textMuted, fontSize: 14, fontWeight: '500', marginBottom: space(2) },
+  chipText: { color: colors.text, fontFamily: fonts.body, fontSize: 14 },
+  video: { aspectRatio: 16 / 9, backgroundColor: colors.surface, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space(3), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline },
+  videoText: { color: colors.textMuted, fontFamily: fonts.body },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.md, padding: space(4), fontSize: 16, marginBottom: space(4), fontFamily: fonts.body, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  label: { color: colors.textMuted, fontSize: 12, fontFamily: fonts.medium, marginBottom: space(2), letterSpacing: 1.2, textTransform: 'uppercase' },
 });

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button, Chip, Screen, styles } from '../components/ui';
 import { categories } from '../data/sample';
 import { useStore } from '../state/AppStore';
-import { colors, radius, space } from '../theme';
+import { colors, fonts, radius, space } from '../theme';
 
 export default function Ask() {
   const params = useLocalSearchParams<{ cat?: string; lesson?: string }>();
@@ -28,7 +28,7 @@ export default function Ask() {
       </ScrollView>
       <Pressable onPress={() => setVideo((v) => !v)} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: video ? colors.accent : '#3A3A40', borderRadius: radius.md, padding: space(5), alignItems: 'center', marginBottom: space(5) }}>
         <Ionicons name={video ? 'checkmark-circle' : 'videocam-outline'} size={32} color={colors.accent} />
-        <Text style={{ color: colors.text, fontWeight: '700', marginTop: space(2) }}>{video ? 'Swing video attached' : 'Add a swing video (optional)'}</Text>
+        <Text style={{ color: colors.text, fontFamily: fonts.semibold, marginTop: space(2) }}>{video ? 'Swing video attached' : 'Add a swing video (optional)'}</Text>
         <Text style={styles.metaText}>Face-on or down-the-line works best</Text>
       </Pressable>
       <View style={{ opacity: ok ? 1 : 0.5 }}>

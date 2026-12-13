@@ -13,8 +13,8 @@ const dataUri = (url) => {
 };
 html = html.replace(/<script src="([^"]+)" defer><\/script>/g, (_, src) => {
   let js = readFileSync(join(dist, src), 'utf8');
-  // Only the Ionicons font (used by the app) and the small navigation PNGs are embedded.
-  js = js.replace(/"(\/assets\/[^"]+\.(?:ttf|png))"/g, (m, url) => (url.endsWith('.png') || url.includes('Ionicons') ? `"${dataUri(url)}"` : m));
+  // Only the fonts the app uses (Ionicons + Google fonts) and the small navigation PNGs are embedded.
+  js = js.replace(/"(\/assets\/[^"]+\.(?:ttf|png))"/g, (m, url) => (url.endsWith('.png') || url.includes('Ionicons') || url.includes('expo-google-fonts') ? `"${dataUri(url)}"` : m));
   js = js.replace(/<\/script/gi, '<\\/script');
   return `<script>${js}</script>`;
 });
