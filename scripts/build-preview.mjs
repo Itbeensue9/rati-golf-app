@@ -25,7 +25,7 @@ html = html.replace(scripts, () => '');
 const boot = `<script>try{history.replaceState(null,'','/')}catch(e){}</script>`;
 // Function replacers so `$` characters in the bundle are left alone.
 html = html.replace('</body>', () => `${boot}${scripts}</body>`);
-html = html.replace('<link rel="icon" href="/favicon.ico"/>', () => '<meta name="claude:search" content="Clickable phone app prototype for a golf coaching app called Range Rats: a video course library led by a driver course, plus a question and answer community with coach answers, upvotes and a membership screen. Dark green mobile app look with bottom tabs.">');
+html = html.replace('<link rel="icon" href="/favicon.ico"/>', () => '<meta name="claude:search" content="Clickable phone app prototype for a golf coaching app called Stripey Society: a video course library led by a driver course, plus a question and answer community with coach answers, upvotes and a membership screen. Black and champagne gold mobile app look with bottom tabs.">');
 
 const out = process.argv[2] ?? 'preview.html';
 writeFileSync(out, html);

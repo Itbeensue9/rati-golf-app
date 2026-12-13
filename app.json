@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Range Rats",
-    "slug": "range-rats",
+    "name": "Stripey Society",
+    "slug": "stripey-society",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -32,6 +32,6 @@
       ],
       "expo-font"
     ],
-    "scheme": "rangerats"
+    "scheme": "stripeysociety"
   }
 }

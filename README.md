@@ -1,6 +1,6 @@
-# Range Rats
+# Stripey Society
 
-Range Rats is Coach Rati's golf coaching app: a video course library (led by **Bomb Your Driver**) plus a Q&A community where members ask questions, post swing videos, and get answers from Coach Rati and each other.
+Stripey Society is Coach Rati's golf coaching app: a video course library (led by **Bomb Your Driver**) plus a Q&A community where members ask questions, post swing videos, and get answers from Coach Rati and each other.
 
 This is the **clickable prototype**. It runs on sample data and nothing is saved yet.
 
