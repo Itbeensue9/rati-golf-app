@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName } from '../../components/ui';
 import { APP_NAME, COACH_NAME, GREETING } from '../../config';
 import { categories, courses, lessons } from '../../data/sample';
@@ -19,8 +19,13 @@ export default function Home() {
   return (
     <Screen>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
-      <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 16 }]}>{GREETING}</Text>
-      <Text style={[styles.title, { marginBottom: space(5) }]}>{APP_NAME}</Text>
+      <View style={[styles.row, { gap: space(3), marginBottom: space(5) }]}>
+        <Image source={require('../../../assets/crest.png')} style={{ width: 56, height: 56 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>
+          <Text style={styles.title}>{APP_NAME}</Text>
+        </View>
+      </View>
 
       {/* What's new: red highlight so updates are hard to miss */}
       {latest ? (

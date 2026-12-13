@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
 import { APP_NAME, COACH_NAME } from '../config';
 import { useStore } from '../state/AppStore';
@@ -25,9 +25,7 @@ export default function Paywall() {
   const [plan, setPlan] = useState('year');
   return (
     <Screen edges={['bottom']}>
-      <View style={{ alignSelf: 'center', width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space(4) }}>
-        <Ionicons name="rocket-outline" size={34} color={colors.accent} />
-      </View>
+      <Image source={require('../../assets/crest.png')} style={{ alignSelf: 'center', width: 112, height: 112, marginBottom: space(4) }} />
       <Text style={[styles.title, { textAlign: 'center' }]}>Join {APP_NAME}</Text>
       <Text style={[styles.muted, { textAlign: 'center', marginBottom: space(5) }]}>Hit it farther and straighter, with a coach in your pocket.</Text>
       {perks.map((p) => (
