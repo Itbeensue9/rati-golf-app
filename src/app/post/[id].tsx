@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Avatar, Button, Chip, Screen, SectionHeader, StatusPill, VideoPlaceholder, VoteButton, styles } from '../../components/ui';
 import { COACH_NAME } from '../../config';
@@ -10,7 +10,8 @@ import { colors, fonts, radius, space } from '../../theme';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { posts, answers, addAnswer, coachMode } = useStore();
+  const { posts, answers, addAnswer, coachMode, markPostRead } = useStore();
+  useEffect(() => markPostRead(id), [id]); // opening a post clears its red dot
   const [draft, setDraft] = useState('');
   const [linkId, setLinkId] = useState<string | undefined>();
   const [showLinks, setShowLinks] = useState(false);

@@ -16,6 +16,10 @@ export const colors = {
   warn: '#A9A398',
   warnSoft: 'rgba(169,163,152,0.14)',
   white: '#FFFFFF',
+  // The one "pop" color: only for things that need your attention
+  // (unread dots, notification counts, "New" tags).
+  alert: '#FF3B3B',
+  alertSoft: 'rgba(255,59,59,0.16)',
 };
 
 export const fonts = {

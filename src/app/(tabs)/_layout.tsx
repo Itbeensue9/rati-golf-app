@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/tabs';
+import { lessons } from '../../data/sample';
+import { useStore } from '../../state/AppStore';
 import { colors, fonts } from '../../theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -9,6 +11,9 @@ const icon = (on: IconName, off: IconName) => ({ focused, size }: { focused: boo
 
 // Floating, rounded tab bar that sits above the content.
 export default function TabsLayout() {
+  const { unreadPostIds, watchedLessonIds } = useStore();
+  const newLessons = lessons.filter((l) => l.isNew && !watchedLessonIds.has(l.id)).length;
+  const badge = (n: number) => (n > 0 ? n : undefined);
   return (
     <Tabs
       screenOptions={{
@@ -31,11 +36,13 @@ export default function TabsLayout() {
           borderColor: colors.hairline,
         },
         tabBarItemStyle: { borderRadius: 30 },
+        // Red count bubbles on tabs with something new.
+        tabBarBadgeStyle: { backgroundColor: colors.alert, color: colors.white, fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />
-      <Tabs.Screen name="library" options={{ title: 'Library', tabBarIcon: icon('play-circle', 'play-circle-outline') }} />
-      <Tabs.Screen name="community" options={{ title: 'Community', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
+      <Tabs.Screen name="library" options={{ title: 'Library', tabBarIcon: icon('play-circle', 'play-circle-outline'), tabBarBadge: badge(newLessons) }} />
+      <Tabs.Screen name="community" options={{ title: 'Community', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline'), tabBarBadge: badge(unreadPostIds.size) }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person', 'person-outline') }} />
     </Tabs>
   );

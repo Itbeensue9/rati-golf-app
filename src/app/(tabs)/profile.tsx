@@ -61,7 +61,7 @@ export default function ProfileScreen() {
       {coachMode ? (
         <ListRow left={<Ionicons name="mail-unread-outline" size={24} color={colors.gold} />} onPress={() => router.push('/coach-inbox')}>
           <Text style={styles.rowTitle}>Coach inbox</Text>
-          <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="warn" /></View>
+          <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="alert" /></View>
         </ListRow>
       ) : null}
     </Screen>

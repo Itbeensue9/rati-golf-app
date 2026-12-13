@@ -3,7 +3,7 @@
 // to Supabase (posts, answers, votes) and RevenueCat (membership).
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import * as sample from '../data/sample';
-import type { Answer, Lesson, Post, Profile, Tier } from '../data/types';
+import type { AppNotification, Answer, Lesson, Post, Profile, Tier } from '../data/types';
 
 type Store = {
   me: Profile;
@@ -21,6 +21,12 @@ type Store = {
   toggleVote: (id: string) => void;
   markWatched: (lessonId: string) => void;
   canWatch: (lesson: Lesson) => boolean;
+  notifications: AppNotification[];
+  unreadCount: number;
+  unreadPostIds: Set<string>;
+  markPostRead: (id: string) => void;
+  openNotification: (n: AppNotification) => void;
+  markAllRead: () => void;
   currentUserId: string;
 };
 
@@ -34,6 +40,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [answers, setAnswers] = useState<Answer[]>(sample.answers);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [watchedLessonIds, setWatched] = useState<Set<string>>(new Set(['drv-1']));
+  const [notifications, setNotifications] = useState<AppNotification[]>(sample.notifications);
+  const [unreadPostIds, setUnreadPosts] = useState<Set<string>>(new Set(sample.unreadPostIds));
+
+  const notify = (n: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) =>
+    setNotifications((all) => [{ ...n, id: `n${Date.now()}`, createdAt: Date.now(), read: false }, ...all]);
 
   // In coach mode, new answers are posted as Coach Rati (to demo the badge).
   const currentUserId = coachMode ? sample.COACH_ID : sample.ME_ID;
@@ -54,6 +65,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       addPost: (p) => {
         const id = `p${Date.now()}`;
         setPosts((all) => [{ ...p, id, authorId: sample.ME_ID, createdAt: Date.now(), upvotes: 0 }, ...all]);
+        // DEMO: pretend the coach replies a few seconds later, so you can see the notification pop.
+        // In the real app this comes from a push notification when Rati answers.
+        setTimeout(() => {
+          setAnswers((all) => [
+            ...all,
+            { id: `a${Date.now()}`, postId: id, authorId: sample.COACH_ID, createdAt: Date.now(), upvotes: 0, linkedLessonId: 'drv-1',
+              body: 'Great question. Start with this lesson and send me a face-on swing video so I can take a closer look.' },
+          ]);
+          setUnreadPosts((s) => new Set(s).add(id));
+          notify({ kind: 'answer', title: 'Coach Rati answered your question', body: p.title, href: `/post/${id}` });
+        }, 5000);
         return id;
       },
       addAnswer: (postId, body, linkedLessonId) =>
@@ -75,8 +97,20 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       markWatched: (lessonId) => setWatched((s) => new Set(s).add(lessonId)),
       canWatch: (lesson) => lesson.free || tier === 'member',
+      notifications,
+      unreadCount: notifications.filter((n) => !n.read).length,
+      unreadPostIds,
+      markPostRead: (id) =>
+        setUnreadPosts((s) => {
+          if (!s.has(id)) return s;
+          const n = new Set(s);
+          n.delete(id);
+          return n;
+        }),
+      openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
+      markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

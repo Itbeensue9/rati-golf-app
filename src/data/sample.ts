@@ -1,6 +1,6 @@
 // SAMPLE DATA for the prototype. Everything here gets replaced by real
 // courses (from your video uploads) and real posts (from members).
-import type { Answer, Category, Course, Lesson, Post, Profile } from './types';
+import type { Answer, AppNotification, Category, Course, Lesson, Post, Profile } from './types';
 
 export const categories: Category[] = [
   { id: 'driver', name: 'Bomb Your Driver', icon: 'rocket-outline', blurb: 'Speed, launch and hitting up on it' },
@@ -54,6 +54,7 @@ const flagshipLessons: Omit<Lesson, 'courseId'>[] = [
     title: 'Speed training plan',
     minutes: 9,
     free: false,
+    isNew: true,
     summary: 'A 3 day a week overspeed routine to add real clubhead speed in 6 weeks.',
     keyPoints: ['Light, normal, heavy swings', 'Max effort, few reps', 'Track your numbers'],
   },
@@ -62,6 +63,7 @@ const flagshipLessons: Omit<Lesson, 'courseId'>[] = [
     title: 'Hit the center of the face',
     minutes: 7,
     free: false,
+    isNew: true,
     summary: 'Speed is wasted if you miss the sweet spot. Use foot spray and these strike drills.',
     keyPoints: ['Foot powder spray', 'Gate drill with tees', 'Toe vs heel patterns'],
   },
@@ -226,4 +228,14 @@ export const answers: Answer[] = [
     createdAt: now - 20 * h,
     upvotes: 3,
   },
+];
+
+// Posts the viewer hasn't opened yet (red dot in the community list).
+export const unreadPostIds = ['p3', 'p5'];
+
+export const notifications: AppNotification[] = [
+  { id: 'n1', kind: 'answer', title: 'Coach Rati answered', body: 'Driver goes high and right, irons are fine. Why?', createdAt: now - 3 * h, read: false, href: '/post/p1' },
+  { id: 'n2', kind: 'lesson', title: 'New lesson uploaded', body: 'Bomb Your Driver: Speed training plan', createdAt: now - 6 * h, read: false, href: '/lesson/drv-5' },
+  { id: 'n3', kind: 'video', title: 'Jenna P. asked a question', body: 'Hook gets worse when I try to swing harder', createdAt: now - 2 * h, read: false, href: '/post/p3' },
+  { id: 'n4', kind: 'upvote', title: '12 people upvoted your answer', body: 'Best tee height for max carry?', createdAt: now - 30 * h, read: true, href: '/post/p4' },
 ];

@@ -8,6 +8,7 @@ import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NotificationBanner } from '../components/NotificationBanner';
 import { AppStoreProvider } from '../state/AppStore';
 import { colors, fonts } from '../theme';
 
@@ -41,7 +42,9 @@ export default function RootLayout() {
             <Stack.Screen name="coach-inbox" options={{ title: 'Coach inbox' }} />
             <Stack.Screen name="ask" options={{ title: 'Ask a question', presentation: 'modal' }} />
             <Stack.Screen name="paywall" options={{ title: '', presentation: 'modal' }} />
+            <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           </Stack>
+          <NotificationBanner />
         </ThemeProvider>
       </AppStoreProvider>
     </SafeAreaProvider>

@@ -41,7 +41,7 @@ export default function CourseScreen() {
           >
             <Text style={styles.metaText}>Lesson {i + 1}</Text>
             <Text style={styles.rowTitle}>{l.title}</Text>
-            {watched ? <StatusPill label="Watched" tone="accent" /> : l.free ? <StatusPill label="Free preview" tone="muted" /> : null}
+            {watched ? <StatusPill label="Watched" tone="accent" /> : l.isNew ? <StatusPill label="New" tone="alert" /> : l.free ? <StatusPill label="Free preview" tone="muted" /> : null}
           </ListRow>
         );
       })}

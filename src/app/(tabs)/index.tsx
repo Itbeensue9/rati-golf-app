@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Artwork, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName } from '../../components/ui';
+import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName } from '../../components/ui';
 import { APP_NAME, COACH_NAME, MEMBER_NAME } from '../../config';
 import { categories, courses, lessons } from '../../data/sample';
 import { useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function Home() {
-  const { posts, tier, watchedLessonIds } = useStore();
+  const { posts, tier, watchedLessonIds, unreadCount, notifications } = useStore();
+  const latest = notifications.find((n) => !n.read);
   const flagship = courses.find((c) => c.flagship)!;
   const done = flagship.lessonIds.filter((id) => watchedLessonIds.has(id)).length;
   const nextLessonId = flagship.lessonIds.find((id) => !watchedLessonIds.has(id)) ?? flagship.lessonIds[0];
@@ -20,6 +21,20 @@ export default function Home() {
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 16 }]}>Welcome back, {MEMBER_NAME}</Text>
       <Text style={[styles.title, { marginBottom: space(5) }]}>{APP_NAME}</Text>
+
+      {/* What's new: red highlight so updates are hard to miss */}
+      {latest ? (
+        <Pressable onPress={() => router.push('/notifications')} style={[styles.row, { gap: space(3), padding: space(4), marginBottom: space(4), borderRadius: radius.lg, backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: 'rgba(255,59,59,0.45)' }]}>
+          <View>
+            <Ionicons name="notifications" size={22} color={colors.alert} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.text, fontFamily: fonts.semibold, fontSize: 15 }}>{latest.title}</Text>
+            <Text style={styles.rowSub} numberOfLines={1}>{latest.body}</Text>
+          </View>
+          <Badge count={unreadCount} />
+        </Pressable>
+      ) : null}
 
       {/* Flagship course */}
       <Pressable onPress={() => router.push(`/course/${flagship.id}`)}>

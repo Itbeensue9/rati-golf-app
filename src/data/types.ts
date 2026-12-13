@@ -18,6 +18,7 @@ export type Lesson = {
   free: boolean; // free lessons are watchable without a membership
   summary: string;
   keyPoints: string[];
+  isNew?: boolean; // recently uploaded, shows a red "New" tag
   // Later: muxPlaybackId: string
 };
 
@@ -60,4 +61,16 @@ export type Post = {
   hasSwingVideo: boolean;
   createdAt: number;
   upvotes: number;
+};
+
+export type NotificationKind = 'answer' | 'lesson' | 'video' | 'upvote';
+
+export type AppNotification = {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  createdAt: number;
+  read: boolean;
+  href: string; // screen to open when tapped
 };

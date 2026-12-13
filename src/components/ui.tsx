@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Course, Post, Profile } from '../data/types';
-import { getCategory, getProfile, isCoach, timeAgo, useStore } from '../state/AppStore';
+import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../state/AppStore';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, radius, space } from '../theme';
 
@@ -23,9 +23,9 @@ export function Screen({ children, scroll = true, edges }: { children: ReactNode
 
 /** Top row: a pill of icon buttons on the left, one action pill on the right. */
 export function TopBar({ action, onAction }: { action?: string; onAction?: () => void }) {
-  const { coachMode } = useStore();
-  const icons: { name: IconName; go: () => void }[] = [
-    { name: 'notifications-outline', go: () => router.push(coachMode ? '/coach-inbox' : '/community') },
+  const { unreadCount } = useStore();
+  const icons: { name: IconName; go: () => void; badge?: number }[] = [
+    { name: 'notifications-outline', go: () => router.push('/notifications'), badge: unreadCount },
     { name: 'search-outline', go: () => router.push('/library') },
     { name: 'people-outline', go: () => router.push('/community') },
   ];
@@ -35,6 +35,7 @@ export function TopBar({ action, onAction }: { action?: string; onAction?: () =>
         {icons.map((i) => (
           <Pressable key={i.name} onPress={i.go} hitSlop={6} style={{ paddingHorizontal: space(3) }}>
             <Ionicons name={i.name} size={22} color={colors.accent} />
+            {i.badge ? <Badge count={i.badge} style={{ position: 'absolute', top: -9, right: 0 }} /> : null}
           </Pressable>
         ))}
       </View>
@@ -113,13 +114,31 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
   );
 }
 
-type Tone = 'accent' | 'gold' | 'warn' | 'muted';
+type Tone = 'accent' | 'gold' | 'warn' | 'muted' | 'alert';
 const toneColors: Record<Tone, [string, string]> = {
   accent: [colors.accent, colors.accentSoft],
   gold: [colors.gold, colors.goldSoft],
   warn: [colors.warn, colors.warnSoft],
   muted: [colors.textMuted, colors.surfaceAlt],
+  alert: [colors.alert, colors.alertSoft],
 };
+
+/** Red unread dot with a soft glow. */
+export function Dot({ size = 10, style }: { size?: number; style?: ViewStyle }) {
+  return (
+    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.alert, shadowColor: colors.alert, shadowOpacity: 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } }, style]} />
+  );
+}
+
+/** Red count bubble, e.g. on the bell icon. Hidden when count is 0. */
+export function Badge({ count, style }: { count: number; style?: ViewStyle }) {
+  if (count <= 0) return null;
+  return (
+    <View style={[{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.alert, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg }, style]}>
+      <Text style={{ color: colors.white, fontSize: 11, fontFamily: fonts.semibold }}>{count > 99 ? '99+' : count}</Text>
+    </View>
+  );
+}
 
 /** Small tinted pill with a colored dot, e.g. "Coach answered". */
 export function StatusPill({ label, tone = 'accent' }: { label: string; tone?: Tone }) {
@@ -190,11 +209,14 @@ export function VoteButton({ id, count }: { id: string; count: number }) {
 
 export function CourseRow({ course }: { course: Course }) {
   const cat = getCategory(course.categoryId);
+  const { watchedLessonIds } = useStore();
+  const newCount = course.lessonIds.filter((id) => getLesson(id)?.isNew && !watchedLessonIds.has(id)).length;
   return (
     <ListRow left={<Thumb color={course.color} icon={cat?.icon ?? 'play'} />} onPress={() => router.push(`/course/${course.id}`)}>
       <Text style={styles.rowTitle}>{course.title}</Text>
       <Text style={styles.rowSub} numberOfLines={1}>{course.subtitle}</Text>
       <Text style={styles.metaText}>{course.lessonIds.length} lessons · {course.level}</Text>
+      {newCount ? <StatusPill label={`${newCount} new lesson${newCount > 1 ? 's' : ''}`} tone="alert" /> : null}
     </ListRow>
   );
 }
@@ -214,7 +236,8 @@ export function CourseCard({ course }: { course: Course }) {
 }
 
 export function PostRow({ post }: { post: Post }) {
-  const { answers } = useStore();
+  const { answers, unreadPostIds } = useStore();
+  const unread = unreadPostIds.has(post.id);
   const author = getProfile(post.authorId);
   const postAnswers = answers.filter((a) => a.postId === post.id);
   const coachAnswered = postAnswers.some((a) => isCoach(a.authorId));
@@ -225,11 +248,12 @@ export function PostRow({ post }: { post: Post }) {
       right={
         <View style={{ alignItems: 'center', gap: space(3) }}>
           <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+          {unread ? <Dot size={12} /> : null}
           <VoteButton id={post.id} count={post.upvotes} />
         </View>
       }
     >
-      <Text style={styles.rowTitle} numberOfLines={2}>{post.title}</Text>
+      <Text style={[styles.rowTitle, unread && { fontFamily: fonts.semibold }]} numberOfLines={2}>{post.title}</Text>
       <Text style={styles.rowSub}>{author?.name} · {author?.handicap ?? '?'} hcp</Text>
       <View style={[styles.row, { marginVertical: 2 }]}>
         {coachAnswered ? (
@@ -241,7 +265,7 @@ export function PostRow({ post }: { post: Post }) {
         )}
         {post.hasSwingVideo ? <Ionicons name="videocam-outline" size={18} color={colors.textMuted} /> : null}
       </View>
-      <Text style={styles.metaText}>Posted {timeAgo(post.createdAt)}</Text>
+      <Text style={[styles.metaText, unread && { color: colors.alert }]}>{unread ? 'New · ' : ''}Posted {timeAgo(post.createdAt)}</Text>
     </ListRow>
   );
 }
