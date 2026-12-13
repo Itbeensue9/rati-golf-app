@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/tabs';
 import { lessons } from '../../data/sample';
+import { useIsDesktop } from '../../hooks/useLayout';
 import { useStore } from '../../state/AppStore';
 import { colors, fonts } from '../../theme';
 
@@ -13,6 +14,7 @@ const icon = (on: IconName, off: IconName) => ({ focused, size }: { focused: boo
 export default function TabsLayout() {
   const { unreadPostIds, watchedLessonIds } = useStore();
   const newLessons = lessons.filter((l) => l.isNew && !watchedLessonIds.has(l.id)).length;
+  const desktop = useIsDesktop();
   const badge = (n: number) => (n > 0 ? n : undefined);
   return (
     <Tabs
@@ -21,7 +23,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.medium, letterSpacing: 0.3 },
-        tabBarStyle: {
+        // On a computer the sidebar replaces the tab bar.
+        tabBarStyle: desktop ? { display: 'none' } : {
           position: 'absolute',
           left: 16,
           right: 16,

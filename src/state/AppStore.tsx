@@ -28,12 +28,17 @@ type Store = {
   openNotification: (n: AppNotification) => void;
   markAllRead: () => void;
   currentUserId: string;
+  /** Signed-in email. Demo only: the real app checks this against the account backend. */
+  signedInEmail: string | null;
+  signIn: (email: string) => void;
+  signOut: () => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [tier, setTier] = useState<Tier>('free');
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [coachMode, setCoachMode] = useState(false);
   const [me, setMe] = useState<Profile>(sample.profiles.find((p) => p.id === sample.ME_ID)!);
   const [posts, setPosts] = useState<Post[]>(sample.posts);
@@ -59,6 +64,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       votedIds,
       watchedLessonIds,
       currentUserId,
+      signedInEmail,
+      signIn: (email) => setSignedInEmail(email.trim()),
+      signOut: () => setSignedInEmail(null),
       setTier,
       setCoachMode,
       updateMe: (patch) => setMe((m) => ({ ...m, ...patch })),
@@ -110,7 +118,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

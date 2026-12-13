@@ -4,11 +4,13 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName } from '../../components/ui';
 import { APP_NAME, COACH_NAME, GREETING } from '../../config';
 import { categories, courses, lessons } from '../../data/sample';
+import { useIsDesktop } from '../../hooks/useLayout';
 import { useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function Home() {
   const { posts, tier, watchedLessonIds, unreadCount, notifications } = useStore();
+  const desktop = useIsDesktop();
   const latest = notifications.find((n) => !n.read);
   const flagship = courses.find((c) => c.flagship)!;
   const done = flagship.lessonIds.filter((id) => watchedLessonIds.has(id)).length;
@@ -19,8 +21,13 @@ export default function Home() {
   return (
     <Screen>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
-      <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>
-      <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 210, height: 85, marginLeft: 4, marginTop: space(1), marginBottom: space(3) }} />
+      {desktop ? null : <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>}
+      {/* On a computer the logo is already in the sidebar, so greet by name instead. */}
+      {desktop ? (
+        <Text style={[styles.title, { fontSize: 40, marginBottom: space(6) }]}>{GREETING}</Text>
+      ) : (
+        <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 210, height: 85, marginLeft: 4, marginTop: space(1), marginBottom: space(3) }} />
+      )}
 
       {/* What's new: red highlight so updates are hard to miss */}
       {latest ? (

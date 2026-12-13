@@ -1,6 +1,7 @@
 // Reusable building blocks shared by every screen.
 // Look: black background, list rows with thin dividers, one accent color,
 // outline icons, small tinted status pills.
+import { useIsDesktop } from '../hooks/useLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -13,10 +14,13 @@ import { colors, fonts, radius, space } from '../theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
-export function Screen({ children, scroll = true, edges }: { children: ReactNode; scroll?: boolean; edges?: ('top' | 'bottom')[] }) {
+export function Screen({ children, scroll = true, edges, maxWidth = 1120 }: { children: ReactNode; scroll?: boolean; edges?: ('top' | 'bottom')[]; maxWidth?: number }) {
+  const desktop = useIsDesktop();
+  // On a computer, centre the content in a readable column; there is no bottom tab bar to leave room for.
+  const content = desktop ? [styles.scrollContent, styles.scrollContentDesktop, { maxWidth }] : styles.scrollContent;
   return (
     <SafeAreaView style={styles.screen} edges={edges ?? ['top']}>
-      {scroll ? <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">{children}</ScrollView> : children}
+      {scroll ? <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">{children}</ScrollView> : children}
     </SafeAreaView>
   );
 }
@@ -24,6 +28,9 @@ export function Screen({ children, scroll = true, edges }: { children: ReactNode
 /** Top row: a pill of icon buttons on the left, one action pill on the right. */
 export function TopBar({ action, onAction }: { action?: string; onAction?: () => void }) {
   const { unreadCount } = useStore();
+  const desktop = useIsDesktop();
+  // On a computer the sidebar already has these buttons.
+  if (desktop) return null;
   const icons: { name: IconName; go: () => void; badge?: number }[] = [
     { name: 'notifications-outline', go: () => router.push('/notifications'), badge: unreadCount },
     { name: 'search-outline', go: () => router.push('/library') },
@@ -222,11 +229,11 @@ export function CourseRow({ course }: { course: Course }) {
 }
 
 /** Wide card for horizontal carousels. */
-export function CourseCard({ course }: { course: Course }) {
+export function CourseCard({ course, width = 200, gridItem = false }: { course: Course; width?: number | `${number}%`; gridItem?: boolean }) {
   const cat = getCategory(course.categoryId);
   return (
-    <Pressable onPress={() => router.push(`/course/${course.id}`)} style={{ width: 200, marginRight: space(3) }}>
-      <Artwork style={{ height: 124, borderRadius: radius.md }}>
+    <Pressable onPress={() => router.push(`/course/${course.id}`)} style={gridItem ? { width } : { width, marginRight: space(3) }}>
+      <Artwork style={{ height: gridItem ? 170 : 124, borderRadius: radius.md }}>
         <Ionicons name={(cat?.icon ?? 'play') as IconName} size={34} color={colors.accent} />
       </Artwork>
       <Text style={[styles.rowTitle, { marginTop: space(2) }]} numberOfLines={1}>{course.title}</Text>
@@ -284,6 +291,7 @@ export function VideoPlaceholder({ title, locked, onPress }: { title: string; lo
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: space(4), paddingBottom: 130 },
+  scrollContentDesktop: { paddingHorizontal: space(10), paddingTop: space(8), paddingBottom: space(16), width: '100%', alignSelf: 'center' },
   title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.3 },
   muted: { color: colors.textMuted, fontSize: 15, lineHeight: 22, fontFamily: fonts.body },
   body: { color: colors.text, fontSize: 16, lineHeight: 25, fontFamily: fonts.body },
