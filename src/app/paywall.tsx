@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
+import { APP_NAME, COACH_NAME } from '../config';
 import { useStore } from '../state/AppStore';
 import { colors, radius, space } from '../theme';
 
@@ -10,7 +11,7 @@ const perks = [
   'Every course, including the full Bomb Your Driver program',
   'New lessons added every week',
   'Post swing videos in the community',
-  'Priority answers from Coach Rati',
+  `Priority answers from ${COACH_NAME}`,
 ];
 
 // Prices are placeholders. RevenueCat will show the real App Store / Play prices.
@@ -24,8 +25,10 @@ export default function Paywall() {
   const [plan, setPlan] = useState('year');
   return (
     <Screen edges={['bottom']}>
-      <Text style={{ fontSize: 44, textAlign: 'center' }}>💣</Text>
-      <Text style={[styles.title, { textAlign: 'center' }]}>Join the Range Rats</Text>
+      <View style={{ alignSelf: 'center', width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space(4) }}>
+        <Ionicons name="rocket-outline" size={34} color={colors.accent} />
+      </View>
+      <Text style={[styles.title, { textAlign: 'center' }]}>Join {APP_NAME}</Text>
       <Text style={[styles.muted, { textAlign: 'center', marginBottom: space(5) }]}>Hit it farther and straighter, with a coach in your pocket.</Text>
       {perks.map((p) => (
         <View key={p} style={[styles.row, { marginBottom: space(3) }]}>

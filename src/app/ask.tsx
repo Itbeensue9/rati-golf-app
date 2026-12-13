@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -20,13 +21,13 @@ export default function Ask() {
       <Text style={styles.label}>Your question</Text>
       <TextInput value={title} onChangeText={setTitle} placeholder="e.g. Why does my driver slice?" placeholderTextColor={colors.textMuted} style={styles.input} />
       <Text style={styles.label}>Details</Text>
-      <TextInput multiline value={body} onChangeText={setBody} placeholder="What happens, what you've tried, your usual miss…" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 110, textAlignVertical: 'top' }]} />
+      <TextInput multiline value={body} onChangeText={setBody} placeholder="What happens, what you've tried, your usual miss" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 110, textAlignVertical: 'top' }]} />
       <Text style={styles.label}>Category</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: space(4) }}>
-        {categories.map((c) => <Chip key={c.id} label={`${c.emoji} ${c.name}`} active={cat === c.id} onPress={() => setCat(c.id)} />)}
+        {categories.map((c) => <Chip key={c.id} label={c.name} active={cat === c.id} onPress={() => setCat(c.id)} />)}
       </ScrollView>
-      <Pressable onPress={() => setVideo((v) => !v)} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: video ? colors.accent : colors.border, borderRadius: radius.md, padding: space(5), alignItems: 'center', marginBottom: space(5) }}>
-        <Text style={{ fontSize: 28 }}>{video ? '✅' : '🎥'}</Text>
+      <Pressable onPress={() => setVideo((v) => !v)} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: video ? colors.accent : '#3A3A40', borderRadius: radius.md, padding: space(5), alignItems: 'center', marginBottom: space(5) }}>
+        <Ionicons name={video ? 'checkmark-circle' : 'videocam-outline'} size={32} color={colors.accent} />
         <Text style={{ color: colors.text, fontWeight: '700', marginTop: space(2) }}>{video ? 'Swing video attached' : 'Add a swing video (optional)'}</Text>
         <Text style={styles.metaText}>Face-on or down-the-line works best</Text>
       </Pressable>

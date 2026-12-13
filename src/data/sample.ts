@@ -3,17 +3,17 @@
 import type { Answer, Category, Course, Lesson, Post, Profile } from './types';
 
 export const categories: Category[] = [
-  { id: 'driver', name: 'Bomb Your Driver', emoji: '💣', blurb: 'Speed, launch and hitting up on it' },
-  { id: 'start', name: 'Start Here', emoji: '👋', blurb: 'The fundamentals, in the right order' },
-  { id: 'slice', name: 'Fix Your Slice', emoji: '↪️', blurb: 'Face, path and grip fixes that stick' },
-  { id: 'hook', name: 'Fix Your Hook', emoji: '↩️', blurb: 'Tame the left miss' },
-  { id: 'contact', name: 'Contact & Low Point', emoji: '🎯', blurb: 'Ball first, then turf' },
-  { id: 'posture', name: 'Posture & Early Extension', emoji: '🧍', blurb: 'Keep your space through impact' },
-  { id: 'pivot', name: 'Turn & Pivot', emoji: '🔄', blurb: 'Rotate, don\'t sway' },
-  { id: 'wedges', name: 'Wedges & Short Game', emoji: '⛳', blurb: 'Get up and down more' },
-  { id: 'putting', name: 'Putting', emoji: '🟢', blurb: 'Start line and speed' },
-  { id: 'practice', name: 'Practice Plans', emoji: '📋', blurb: 'What to do at the range' },
-  { id: 'pros', name: 'Swing Like the Pros', emoji: '🏆', blurb: 'Breakdowns of tour swings' },
+  { id: 'driver', name: 'Bomb Your Driver', icon: 'rocket-outline', blurb: 'Speed, launch and hitting up on it' },
+  { id: 'start', name: 'Start Here', icon: 'flag-outline', blurb: 'The fundamentals, in the right order' },
+  { id: 'slice', name: 'Fix Your Slice', icon: 'return-down-forward-outline', blurb: 'Face, path and grip fixes that stick' },
+  { id: 'hook', name: 'Fix Your Hook', icon: 'return-down-back-outline', blurb: 'Tame the left miss' },
+  { id: 'contact', name: 'Contact & Low Point', icon: 'locate-outline', blurb: 'Ball first, then turf' },
+  { id: 'posture', name: 'Posture & Early Extension', icon: 'body-outline', blurb: 'Keep your space through impact' },
+  { id: 'pivot', name: 'Turn & Pivot', icon: 'sync-outline', blurb: 'Rotate, don\'t sway' },
+  { id: 'wedges', name: 'Wedges & Short Game', icon: 'golf-outline', blurb: 'Get up and down more' },
+  { id: 'putting', name: 'Putting', icon: 'radio-button-on-outline', blurb: 'Start line and speed' },
+  { id: 'practice', name: 'Practice Plans', icon: 'clipboard-outline', blurb: 'What to do at the range' },
+  { id: 'pros', name: 'Swing Like the Pros', icon: 'trophy-outline', blurb: 'Breakdowns of tour swings' },
 ];
 
 const flagshipLessons: Omit<Lesson, 'courseId'>[] = [
@@ -127,7 +127,7 @@ export const COACH_ID = 'rati';
 export const ME_ID = 'me';
 
 export const profiles: Profile[] = [
-  { id: COACH_ID, name: 'Coach Rati', handicap: 0, typicalMiss: 'None today 😄', isCoach: true, avatarColor: '#C8F25A' },
+  { id: COACH_ID, name: 'Coach Rati', handicap: 0, typicalMiss: 'None today', isCoach: true, avatarColor: '#C8F25A' },
   { id: ME_ID, name: 'You', handicap: 14, typicalMiss: 'Slice', avatarColor: '#4FC3F7' },
   { id: 'u1', name: 'Mike T.', handicap: 18, typicalMiss: 'Slice', avatarColor: '#FFB74D' },
   { id: 'u2', name: 'Jenna P.', handicap: 9, typicalMiss: 'Hook', avatarColor: '#BA68C8' },

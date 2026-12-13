@@ -1,7 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Avatar, Button, Chip, CoachBadge, Screen, SectionHeader, VideoPlaceholder, VoteButton, styles } from '../../components/ui';
+import { Avatar, Button, Chip, Screen, SectionHeader, StatusPill, VideoPlaceholder, VoteButton, styles } from '../../components/ui';
+import { COACH_NAME } from '../../config';
 import { lessons } from '../../data/sample';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../../state/AppStore';
 import { colors, radius, space } from '../../theme';
@@ -33,19 +35,19 @@ export default function PostScreen() {
 
   return (
     <Screen edges={[]}>
-      <View style={styles.row}>
-        <Avatar profile={author} size={36} />
-        <View>
-          <Text style={{ color: colors.text, fontWeight: '700' }}>{author?.name}</Text>
-          <Text style={styles.metaText}>{author?.handicap} hcp · typical miss: {author?.typicalMiss} · {timeAgo(post.createdAt)}</Text>
+      <View style={[styles.row, { gap: space(3) }]}>
+        <Avatar profile={author} size={44} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rowTitle}>{author?.name}</Text>
+          <Text style={styles.metaText}>{author?.handicap} hcp · misses: {author?.typicalMiss} · {timeAgo(post.createdAt)}</Text>
         </View>
       </View>
-      <Text style={[styles.title, { fontSize: 22, marginTop: space(3) }]}>{post.title}</Text>
-      <Text style={[styles.body, { marginTop: space(2) }]}>{post.body}</Text>
-      {post.hasSwingVideo ? <View style={{ marginTop: space(3) }}><VideoPlaceholder title="Member's swing video" /></View> : null}
-      <View style={[styles.row, { marginTop: space(3) }]}>
+      <Text style={[styles.title, { fontSize: 24, marginTop: space(4) }]}>{post.title}</Text>
+      <Text style={[styles.body, { marginTop: space(2), color: '#D6D6DA' }]}>{post.body}</Text>
+      {post.hasSwingVideo ? <View style={{ marginTop: space(4) }}><VideoPlaceholder title="Swing video" /></View> : null}
+      <View style={[styles.row, { marginTop: space(4), gap: space(4) }]}>
         <VoteButton id={post.id} count={post.upvotes} />
-        <Text style={styles.metaText}>{getCategory(post.categoryId)?.emoji} {getCategory(post.categoryId)?.name}</Text>
+        <StatusPill label={getCategory(post.categoryId)?.name ?? ''} tone="muted" />
       </View>
 
       <SectionHeader title={`${list.length} answer${list.length === 1 ? '' : 's'}`} />
@@ -54,29 +56,38 @@ export default function PostScreen() {
         const coach = isCoach(a.authorId);
         const linked = a.linkedLessonId ? getLesson(a.linkedLessonId) : undefined;
         return (
-          <View key={a.id} style={[styles.card, coach && { borderColor: colors.gold, borderWidth: 1.5 }]}>
-            <View style={[styles.row, { flexWrap: 'wrap' }]}>
-              <Avatar profile={p} size={26} />
-              <Text style={{ color: colors.text, fontWeight: '700' }}>{p?.name}</Text>
-              {coach ? <CoachBadge label="Coach" /> : <Text style={styles.metaText}>{p?.handicap} hcp</Text>}
-              <Text style={styles.metaText}>· {timeAgo(a.createdAt)}</Text>
+          <View key={a.id} style={{ paddingVertical: space(4), borderBottomWidth: 0.5, borderBottomColor: '#2A2A2F' }}>
+            <View style={[styles.row, { gap: space(3) }]}>
+              <Avatar profile={p} size={36} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{p?.name}</Text>
+                <Text style={styles.metaText}>{coach ? 'Coach' : `${p?.handicap} hcp`} · {timeAgo(a.createdAt)}</Text>
+              </View>
+              {coach ? <StatusPill label="Coach answer" tone="gold" /> : null}
             </View>
-            <Text style={[styles.body, { marginTop: space(2) }]}>{a.body}</Text>
+            <Text style={[styles.body, { marginTop: space(3) }]}>{a.body}</Text>
             {linked ? (
-              <Pressable onPress={() => router.push(`/lesson/${linked.id}`)} style={{ marginTop: space(3), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3) }}>
-                <Text style={styles.metaText}>▶ WATCH THE LESSON</Text>
-                <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 2 }}>{linked.title}</Text>
+              <Pressable onPress={() => router.push(`/lesson/${linked.id}`)} style={[styles.row, { marginTop: space(3), backgroundColor: colors.surface, borderRadius: radius.md, padding: space(3), gap: space(3) }]}>
+                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="play" size={16} color={colors.accent} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.metaText}>Watch the lesson</Text>
+                  <Text style={{ color: colors.text, fontWeight: '600' }}>{linked.title}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </Pressable>
             ) : null}
-            <View style={{ marginTop: space(3), alignSelf: 'flex-start' }}><VoteButton id={a.id} count={a.upvotes} /></View>
+            <View style={{ marginTop: space(3) }}><VoteButton id={a.id} count={a.upvotes} /></View>
           </View>
         );
       })}
 
-      <SectionHeader title={coachMode ? 'Answer as Coach Rati' : 'Your answer'} />
-      <TextInput multiline value={draft} onChangeText={setDraft} placeholder="Share what worked for you…" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} />
-      <Pressable onPress={() => setShowLinks((s) => !s)} style={{ marginBottom: space(3) }}>
-        <Text style={styles.link}>{linkId ? `🔗 Linked: ${getLesson(linkId)?.title}` : '🔗 Link a library lesson (optional)'}</Text>
+      <SectionHeader title={coachMode ? `Answer as ${COACH_NAME}` : 'Your answer'} />
+      <TextInput multiline value={draft} onChangeText={setDraft} placeholder="Share what worked for you" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]} />
+      <Pressable onPress={() => setShowLinks((s) => !s)} style={[styles.row, { marginBottom: space(3) }]}>
+        <Ionicons name="link-outline" size={18} color={colors.accent} />
+        <Text style={styles.link}>{linkId ? `Linked: ${getLesson(linkId)?.title}` : 'Link a library lesson (optional)'}</Text>
       </Pressable>
       {showLinks ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: space(3) }}>

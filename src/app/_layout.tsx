@@ -19,7 +19,8 @@ export default function RootLayout() {
             screenOptions={{
               headerStyle: { backgroundColor: colors.bg },
               headerTintColor: colors.text,
-              headerTitleStyle: { fontWeight: '700' },
+              headerTitleStyle: { fontWeight: '600' },
+              headerShadowVisible: false,
               headerBackTitle: 'Back',
               contentStyle: { backgroundColor: colors.bg },
             }}

@@ -6,7 +6,7 @@ export type Tier = 'free' | 'member';
 export type Category = {
   id: string;
   name: string;
-  emoji: string;
+  icon: string; // an Ionicons name
   blurb: string;
 };
 

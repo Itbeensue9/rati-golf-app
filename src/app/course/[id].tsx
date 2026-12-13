@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
-import { Button, Screen, SectionHeader, styles } from '../../components/ui';
+import { StyleSheet, Text, View } from 'react-native';
+import { Button, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles, type IconName } from '../../components/ui';
 import { lessons } from '../../data/sample';
 import { getCategory, getCourse, useStore } from '../../state/AppStore';
 import { colors, radius, space } from '../../theme';
@@ -14,14 +14,19 @@ export default function CourseScreen() {
   const cat = getCategory(course.categoryId);
   const list = course.lessonIds.map((lid) => lessons.find((l) => l.id === lid)!);
   const total = list.reduce((s, l) => s + l.minutes, 0);
+  const done = list.filter((l) => watchedLessonIds.has(l.id)).length;
 
   return (
     <Screen edges={[]}>
-      <View style={{ backgroundColor: course.color, borderRadius: radius.lg, padding: space(5) }}>
-        <Text style={{ fontSize: 34 }}>{cat?.emoji}</Text>
-        <Text style={{ color: colors.white, fontSize: 28, fontWeight: '900', marginTop: space(2) }}>{course.title}</Text>
-        <Text style={{ color: '#E8F5E9', marginTop: space(1) }}>{course.subtitle}</Text>
-        <Text style={{ color: '#C8E6C9', marginTop: space(3), fontWeight: '600' }}>{list.length} lessons · {total} min · {course.level}</Text>
+      <View style={{ height: 170, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: course.color, opacity: 0.45 }]} />
+        <Ionicons name={(cat?.icon ?? 'play') as IconName} size={56} color={colors.white} />
+      </View>
+      <Text style={[styles.title, { marginTop: space(5) }]}>{course.title}</Text>
+      <Text style={[styles.muted, { marginTop: 4 }]}>{course.subtitle}</Text>
+      <View style={[styles.row, { marginTop: space(3), flexWrap: 'wrap' }]}>
+        <StatusPill label={course.level} tone="accent" />
+        <Text style={styles.metaText}>{list.length} lessons · {total} min · {done} done</Text>
       </View>
 
       <SectionHeader title="Lessons" />
@@ -29,19 +34,19 @@ export default function CourseScreen() {
         const open = canWatch(l);
         const watched = watchedLessonIds.has(l.id);
         return (
-          <Pressable key={l.id} onPress={() => router.push(open ? `/lesson/${l.id}` : '/paywall')} style={[styles.card, styles.row, { gap: space(3) }]}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: watched ? colors.accent : colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-              {watched ? <Ionicons name="checkmark" size={20} color={colors.bg} /> : <Text style={{ color: colors.text, fontWeight: '800' }}>{i + 1}</Text>}
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>{l.title}</Text>
-              <Text style={styles.metaText}>{l.minutes} min{l.free ? ' · Free preview' : ''}</Text>
-            </View>
-            <Ionicons name={open ? 'play-circle' : 'lock-closed'} size={24} color={open ? colors.accent : colors.gold} />
-          </Pressable>
+          <ListRow
+            key={l.id}
+            left={<Thumb color={course.color} icon={watched ? 'checkmark' : 'play'} size={64} label={`${l.minutes}:00`} />}
+            onPress={() => router.push(open ? `/lesson/${l.id}` : '/paywall')}
+            right={<Ionicons name={open ? 'chevron-forward' : 'lock-closed-outline'} size={20} color={open ? colors.textMuted : colors.gold} />}
+          >
+            <Text style={styles.metaText}>Lesson {i + 1}</Text>
+            <Text style={styles.rowTitle}>{l.title}</Text>
+            {watched ? <StatusPill label="Watched" tone="accent" /> : l.free ? <StatusPill label="Free preview" tone="muted" /> : null}
+          </ListRow>
         );
       })}
-      {tier === 'free' ? <Button label="Unlock the full course" icon="star" onPress={() => router.push('/paywall')} style={{ marginTop: space(2) }} /> : null}
+      {tier === 'free' ? <Button label="Unlock the full course" icon="star" onPress={() => router.push('/paywall')} style={{ marginTop: space(5) }} /> : null}
     </Screen>
   );
 }

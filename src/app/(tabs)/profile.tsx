@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
-import { Avatar, Button, Screen, SectionHeader, styles } from '../../components/ui';
+import { Switch, Text, TextInput, View } from 'react-native';
+import { Avatar, Chip, ListRow, Screen, SectionHeader, StatusPill, styles } from '../../components/ui';
+import { COACH_NAME } from '../../config';
 import { isCoach, useStore } from '../../state/AppStore';
 import { colors, space } from '../../theme';
 
@@ -10,14 +11,15 @@ const misses = ['Slice', 'Hook', 'Fat shots', 'Thin shots', 'Block right', 'Pull
 export default function ProfileScreen() {
   const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds } = useStore();
   const unanswered = posts.filter((p) => !answers.some((a) => a.postId === p.id && isCoach(a.authorId))).length;
+  const n = watchedLessonIds.size;
 
   return (
     <Screen>
-      <View style={[styles.row, { gap: space(4), marginBottom: space(4) }]}>
-        <Avatar profile={me} size={64} />
-        <View>
+      <View style={[styles.row, { gap: space(4), marginBottom: space(6), marginTop: space(2) }]}>
+        <Avatar profile={me} size={68} />
+        <View style={{ gap: 6 }}>
           <Text style={styles.title}>{me.name}</Text>
-          <Text style={styles.muted}>{tier === 'member' ? '⭐ Member' : 'Free plan'} · {watchedLessonIds.size} lesson{watchedLessonIds.size === 1 ? '' : 's'} watched</Text>
+          <StatusPill label={tier === 'member' ? 'Member' : 'Free plan'} tone={tier === 'member' ? 'accent' : 'muted'} />
         </View>
       </View>
 
@@ -31,34 +33,36 @@ export default function ProfileScreen() {
         placeholderTextColor={colors.textMuted}
       />
       <Text style={styles.label}>Typical miss</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginBottom: space(4) }}>
-        {misses.map((m) => (
-          <Pressable key={m} onPress={() => updateMe({ typicalMiss: m })} style={[styles.chip, me.typicalMiss === m && styles.chipActive]}>
-            <Text style={[styles.chipText, me.typicalMiss === m && { color: colors.bg }]}>{m}</Text>
-          </Pressable>
-        ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginBottom: space(2) }}>
+        {misses.map((m) => <Chip key={m} label={m} active={me.typicalMiss === m} onPress={() => updateMe({ typicalMiss: m })} />)}
       </View>
 
+      <SectionHeader title="Account" />
+      <ListRow left={<Ionicons name="play-circle-outline" size={24} color={colors.accent} />} right={<Text style={styles.metaText}>{n}</Text>}>
+        <Text style={styles.rowTitle}>Lesson{n === 1 ? '' : 's'} watched</Text>
+      </ListRow>
       {tier === 'free' ? (
-        <Button label="Become a member" icon="star" onPress={() => router.push('/paywall')} />
+        <ListRow left={<Ionicons name="star-outline" size={24} color={colors.gold} />} onPress={() => router.push('/paywall')}>
+          <Text style={styles.rowTitle}>Become a member</Text>
+          <Text style={styles.rowSub}>Unlock every course</Text>
+        </ListRow>
       ) : (
-        <Button label="Switch back to free (demo)" variant="ghost" onPress={() => setTier('free')} />
+        <ListRow left={<Ionicons name="star" size={24} color={colors.gold} />} onPress={() => setTier('free')}>
+          <Text style={styles.rowTitle}>Membership</Text>
+          <Text style={styles.rowSub}>Tap to switch back to free (demo)</Text>
+        </ListRow>
       )}
 
       <SectionHeader title="Coach tools (demo)" />
-      <View style={[styles.card, styles.row, { justifyContent: 'space-between' }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700' }}>Coach mode</Text>
-          <Text style={styles.muted}>See the app as Coach Rati. Your answers get the gold badge.</Text>
-        </View>
-        <Switch value={coachMode} onValueChange={setCoachMode} trackColor={{ true: colors.gold }} />
-      </View>
+      <ListRow left={<Ionicons name="ribbon-outline" size={24} color={colors.gold} />} right={<Switch value={coachMode} onValueChange={setCoachMode} trackColor={{ true: colors.gold, false: colors.surfaceAlt }} />}>
+        <Text style={styles.rowTitle}>Coach mode</Text>
+        <Text style={styles.rowSub}>Answer as {COACH_NAME} with the gold badge</Text>
+      </ListRow>
       {coachMode ? (
-        <Pressable onPress={() => router.push('/coach-inbox')} style={[styles.card, styles.row, { borderColor: colors.gold }]}>
-          <Ionicons name="mail-unread" size={22} color={colors.gold} />
-          <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>Coach inbox</Text>
-          <Text style={{ color: colors.gold, fontWeight: '800' }}>{unanswered} waiting</Text>
-        </Pressable>
+        <ListRow left={<Ionicons name="mail-unread-outline" size={24} color={colors.gold} />} onPress={() => router.push('/coach-inbox')}>
+          <Text style={styles.rowTitle}>Coach inbox</Text>
+          <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="warn" /></View>
+        </ListRow>
       ) : null}
     </Screen>
   );
