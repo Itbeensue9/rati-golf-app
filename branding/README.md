@@ -27,3 +27,16 @@ highlight streaks, drips and dots, in **gold** (C) and **red** (D). Letters: Sed
 Files: `svg/stripey-flow-{gold,red}-*.svg` and `png/stripey-flow-{gold,red}-*.png`
 (transparent logo, logo on black, app icon, Instagram post / portrait / story).
 `png/stripey-options.png` compares all four options. The app still uses Option A.
+
+## Minimal logos (current brand)
+
+Rati moved away from the graffiti looks toward something serious, elegant and minimal.
+`make_minimal_logos.py` makes three options in ivory and champagne gold, each with one thin ball-flight arc:
+
+1. **Classic serif** (in the app now): spaced Playfair Display STRIPEY, SOCIETY in spaced Inter between hairlines.
+2. **Monogram**: italic serif S in a thin gold ring, used for the app icon.
+3. **Modern sans**: light, wide Inter STRIPEY with an italic serif "Society".
+
+Files: `svg/minimal-*.svg`, `png/minimal-*.png` (transparent, on black, black ink for white backgrounds,
+Instagram post / portrait / story), and `png/minimal-options.png` side by side.
+The graffiti options (A to D) above are kept for reference only.
