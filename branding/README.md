@@ -19,3 +19,11 @@ Regenerate with `python3 branding/make_logos.py` (needs `pip install fonttools` 
 - `stripey-drip-*` files, made by `make_drip_logo.py`. Letters: Sedgwick Ave Display (SIL Open Font License).
 
 `stripey-options.png` shows both side by side. The crest and serif wordmark above are older alternates.
+
+## Flowing style (Options C and D)
+
+`make_throwie_logo.py` draws a flowing, bubbly "Stripey" with a thick white outline, a 3D shade,
+highlight streaks, drips and dots, in **gold** (C) and **red** (D). Letters: Sedgwick Ave Display (OFL).
+Files: `svg/stripey-flow-{gold,red}-*.svg` and `png/stripey-flow-{gold,red}-*.png`
+(transparent logo, logo on black, app icon, Instagram post / portrait / story).
+`png/stripey-options.png` compares all four options. The app still uses Option A.
