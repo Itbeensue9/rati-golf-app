@@ -81,6 +81,23 @@ export function UnderlineTabs<T extends string>({ tabs, value, onChange }: { tab
   );
 }
 
+/** Two or three options in a rounded pill, the active one filled. Used for range/home and My Game/Settings. */
+export function Segmented<T extends string>({ options, value, onChange, style }: { options: { id: T; label: string; icon?: IconName }[]; value: T; onChange: (id: T) => void; style?: ViewStyle }) {
+  return (
+    <View style={[{ flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline }, style]}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable key={o.id} onPress={() => onChange(o.id)} accessibilityState={{ selected: on }} style={{ flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: space(2.5), borderRadius: radius.pill, backgroundColor: on ? colors.accent : 'transparent' }}>
+            {o.icon ? <Ionicons name={o.icon} size={16} color={on ? colors.bg : colors.textMuted} /> : null}
+            <Text style={{ fontFamily: on ? fonts.semibold : fonts.medium, fontSize: 14, color: on ? colors.bg : colors.textMuted }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function SearchBar({ value, onChangeText, placeholder }: { value: string; onChangeText: (t: string) => void; placeholder: string }) {
   return (
     <View style={styles.search}>

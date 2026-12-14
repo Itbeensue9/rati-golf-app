@@ -16,10 +16,10 @@ export function DesktopSidebar() {
   const newLessons = lessons.filter((l) => l.isNew && !watchedLessonIds.has(l.id)).length;
   const items: Item[] = [
     { label: 'Home', href: '/', icon: 'home-outline', iconOn: 'home', match: (p) => p === '/' },
-    { label: 'Library', href: '/library', icon: 'play-circle-outline', iconOn: 'play-circle', badge: newLessons, match: (p) => p.startsWith('/library') || p.startsWith('/course') || p.startsWith('/lesson') },
+    { label: 'Train', href: '/library', icon: 'golf-outline', iconOn: 'golf', badge: newLessons, match: (p) => ['/library', '/course', '/lesson', '/drill'].some((x) => p.startsWith(x)) },
     { label: 'Community', href: '/community', icon: 'chatbubbles-outline', iconOn: 'chatbubbles', badge: unreadPostIds.size, match: (p) => p.startsWith('/community') || p.startsWith('/post') },
+    { label: 'My Game', href: '/profile', icon: 'stats-chart-outline', iconOn: 'stats-chart', match: (p) => p.startsWith('/profile') },
     { label: 'Notifications', href: '/notifications', icon: 'notifications-outline', iconOn: 'notifications', badge: unreadCount, match: (p) => p.startsWith('/notifications') },
-    { label: 'Profile', href: '/profile', icon: 'person-outline', iconOn: 'person', match: (p) => p.startsWith('/profile') },
   ];
   if (coachMode) items.push({ label: 'Coach inbox', href: '/coach-inbox', icon: 'mail-outline', iconOn: 'mail', match: (p) => p.startsWith('/coach-inbox') });
 

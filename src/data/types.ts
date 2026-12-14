@@ -73,3 +73,16 @@ export type AppNotification = {
   read: boolean;
   href: string; // screen to open when tapped
 };
+
+/** A practice drill in Train › Practice. `place` decides the range or home list. */
+export type Drill = {
+  id: string;
+  title: string;
+  place: 'range' | 'home';
+  minutes: number;
+  target: string; // what "done" looks like, shown as a short goal on the card
+  misses: string[]; // which typical misses it helps; empty = good for everyone
+  summary: string;
+  steps: string[];
+  lessonId?: string; // a course lesson that explains the why
+};

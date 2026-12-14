@@ -56,6 +56,7 @@ function Shell() {
       <Stack.Screen name="course/[id]" options={{ title: '' }} />
       <Stack.Screen name="lesson/[id]" options={{ title: '' }} />
       <Stack.Screen name="post/[id]" options={{ title: 'Question' }} />
+      <Stack.Screen name="drill/[id]" options={{ title: 'Drill' }} />
       <Stack.Screen name="coach-inbox" options={{ title: 'Coach inbox' }} />
       <Stack.Screen name="ask" options={{ title: 'Ask a question', presentation: 'modal' }} />
       <Stack.Screen name="paywall" options={{ title: '', presentation: 'modal' }} />

@@ -32,7 +32,15 @@ type Store = {
   signedInEmail: string | null;
   signIn: (email: string) => void;
   signOut: () => void;
+  /** Practice: finished drills, and the days you practised (YYYY-MM-DD). */
+  completedDrillIds: Set<string>;
+  practiceDays: Set<string>;
+  completeDrill: (id: string) => void;
 };
+
+/** Local date as YYYY-MM-DD, used for the practice streak. */
+export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
 
 const Ctx = createContext<Store | null>(null);
 
@@ -46,6 +54,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [watchedLessonIds, setWatched] = useState<Set<string>>(new Set(['drv-1']));
   const [notifications, setNotifications] = useState<AppNotification[]>(sample.notifications);
+  // Demo: a couple of practice days already logged so the streak isn't empty.
+  const [completedDrillIds, setCompletedDrills] = useState<Set<string>>(new Set(['h-mirror-top']));
+  const [practiceDays, setPracticeDays] = useState<Set<string>>(new Set([daysAgo(1), daysAgo(2), daysAgo(4)]));
   const [unreadPostIds, setUnreadPosts] = useState<Set<string>>(new Set(sample.unreadPostIds));
 
   const notify = (n: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) =>
@@ -67,6 +78,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       signedInEmail,
       signIn: (email) => setSignedInEmail(email.trim()),
       signOut: () => setSignedInEmail(null),
+      completedDrillIds,
+      practiceDays,
+      completeDrill: (id) => {
+        setCompletedDrills((s) => new Set(s).add(id));
+        setPracticeDays((s) => new Set(s).add(dayKey(new Date())));
+      },
       setTier,
       setCoachMode,
       updateMe: (patch) => setMe((m) => ({ ...m, ...patch })),
@@ -118,7 +135,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

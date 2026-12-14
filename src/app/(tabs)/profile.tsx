@@ -1,28 +1,149 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Switch, Text, TextInput, View } from 'react-native';
-import { Avatar, Chip, ListRow, Screen, SectionHeader, StatusPill, styles } from '../../components/ui';
+import { useState } from 'react';
+import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, Segmented, StatusPill, TopBar, styles } from '../../components/ui';
 import { COACH_NAME } from '../../config';
-import { isCoach, useStore } from '../../state/AppStore';
-import { colors, space } from '../../theme';
+import { drills } from '../../data/drills';
+import { ME_ID } from '../../data/sample';
+import { useIsDesktop } from '../../hooks/useLayout';
+import { dayKey, isCoach, useStore } from '../../state/AppStore';
+import { colors, fonts, radius, space } from '../../theme';
 
 const misses = ['Slice', 'Hook', 'Fat shots', 'Thin shots', 'Block right', 'Pull left', 'Short off the tee'];
 
-export default function ProfileScreen() {
+const DAY_LETTERS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+/** The last 7 days, oldest first, ending today. */
+function lastWeek() {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    return d;
+  });
+}
+
+/** Days in a row you practised, counting back from today (or yesterday if not yet today). */
+function streak(days: Set<string>) {
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function Stat({ label, value, icon }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }) {
+  const desktop = useIsDesktop();
+  return (
+    <View style={[styles.card, { flexGrow: 1, flexBasis: desktop ? '22%' : '45%', gap: space(2) }]}>
+      <Ionicons name={icon} size={18} color={colors.accent} />
+      <Text style={{ color: colors.text, fontFamily: fonts.display, fontSize: 30 }}>{value}</Text>
+      <Text style={styles.metaText}>{label}</Text>
+    </View>
+  );
+}
+
+/** My Game: your practice streak and numbers. Settings holds the profile details. */
+export default function MyGameScreen() {
+  const [view, setView] = useState<'game' | 'settings'>('game');
+  const { me, tier } = useStore();
+  const desktop = useIsDesktop();
+  return (
+    <Screen maxWidth={900}>
+      <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
+      <View style={[styles.row, { gap: space(4), marginBottom: space(5) }]}>
+        <Avatar profile={me} size={56} />
+        <View style={{ gap: 6, flex: 1 }}>
+          <Text style={[styles.title, { fontSize: 28 }]}>{me.name === 'You' ? 'My Game' : me.name}</Text>
+          <StatusPill label={tier === 'member' ? 'Member' : 'Free plan'} tone={tier === 'member' ? 'accent' : 'muted'} />
+        </View>
+      </View>
+      <Segmented
+        options={[{ id: 'game', label: 'My Game' }, { id: 'settings', label: 'Settings' }]}
+        value={view}
+        onChange={setView}
+        style={{ marginBottom: space(6), ...(desktop ? { maxWidth: 360 } : null) }}
+      />
+      {view === 'game' ? <GameView /> : <SettingsView />}
+    </Screen>
+  );
+}
+
+function GameView() {
+  const { me, practiceDays, completedDrillIds, watchedLessonIds, posts } = useStore();
+  const week = lastWeek();
+  const today = dayKey(new Date());
+  const inARow = streak(practiceDays);
+  const thisWeek = week.filter((d) => practiceDays.has(dayKey(d))).length;
+  const asked = posts.filter((p) => p.authorId === ME_ID).length;
+  const practisedToday = practiceDays.has(today);
+
+  return (
+    <View>
+      <View style={styles.card}>
+        <View style={[styles.row, { justifyContent: 'space-between', marginBottom: space(4) }]}>
+          <Text style={styles.label}>Practice streak</Text>
+          <Text style={[styles.metaText, { color: colors.accent }]}>{thisWeek} of 7 days</Text>
+        </View>
+        <View style={[styles.row, { justifyContent: 'space-between' }]}>
+          {week.map((d) => {
+            const key = dayKey(d);
+            const did = practiceDays.has(key);
+            const isToday = key === today;
+            return (
+              <View key={key} style={{ alignItems: 'center', gap: space(2) }}>
+                <Text style={{ fontSize: 10, letterSpacing: 1, fontFamily: fonts.medium, color: isToday ? colors.text : colors.textMuted }}>{DAY_LETTERS[d.getDay()]}</Text>
+                <View style={{
+                  width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
+                  backgroundColor: did ? colors.accent : 'transparent',
+                  borderWidth: did ? 0 : isToday ? 2 : 1, borderColor: isToday ? colors.accent : '#3A3630',
+                }}>
+                  {did ? <Ionicons name="checkmark" size={18} color={colors.bg} /> : <Text style={{ color: colors.textMuted, fontSize: 12, fontFamily: fonts.medium }}>{d.getDate()}</Text>}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <Text style={[styles.muted, { marginTop: space(4) }]}>
+          {inARow > 0 ? <Text style={{ color: colors.text, fontFamily: fonts.semibold }}>{inARow} day streak. </Text> : null}
+          {practisedToday ? 'Nice work today.' : 'Do one drill today to keep it going.'}
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(4) }}>
+        <Stat label="Handicap" value={me.handicap?.toString() ?? '–'} icon="flag-outline" />
+        <Stat label="Day streak" value={String(inARow)} icon="flame-outline" />
+        <Stat label={`Drills done of ${drills.length}`} value={String(completedDrillIds.size)} icon="checkmark-done-outline" />
+        <Stat label="Lessons watched" value={String(watchedLessonIds.size)} icon="play-circle-outline" />
+      </View>
+
+      <Pressable onPress={() => router.navigate({ pathname: '/library', params: { view: 'practice' } })} style={{ marginTop: space(4) }}>
+        <Artwork style={{ borderRadius: radius.lg, padding: space(5), alignItems: 'stretch', justifyContent: 'flex-start' }}>
+          <Text style={{ color: colors.accent, fontSize: 11, fontFamily: fonts.medium, letterSpacing: 2, textTransform: 'uppercase' }}>Practice today</Text>
+          <Text style={{ color: colors.text, fontSize: 24, lineHeight: 30, fontFamily: fonts.display, marginTop: space(2) }}>Your plan to fix your {me.typicalMiss.toLowerCase()}</Text>
+          <Text style={[styles.muted, { marginTop: space(2) }]}>Drills for the range or at home, picked for your typical miss.</Text>
+          <Button label="Open my plan" icon="arrow-forward" onPress={() => router.navigate({ pathname: '/library', params: { view: 'practice' } })} style={{ marginTop: space(4), alignSelf: 'flex-start' }} />
+        </Artwork>
+      </Pressable>
+
+      <SectionHeader title="Your activity" />
+      <ListRow left={<Ionicons name="help-circle-outline" size={24} color={colors.accent} />} right={<Text style={styles.metaText}>{asked}</Text>} onPress={() => router.navigate('/community')}>
+        <Text style={styles.rowTitle}>Questions asked</Text>
+      </ListRow>
+      <ListRow left={<Ionicons name="golf-outline" size={24} color={colors.accent} />} right={<Text style={styles.metaText}>{me.typicalMiss}</Text>}>
+        <Text style={styles.rowTitle}>Typical miss</Text>
+      </ListRow>
+    </View>
+  );
+}
+
+function SettingsView() {
   const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds } = useStore();
   const unanswered = posts.filter((p) => !answers.some((a) => a.postId === p.id && isCoach(a.authorId))).length;
   const n = watchedLessonIds.size;
 
   return (
-    <Screen>
-      <View style={[styles.row, { gap: space(4), marginBottom: space(6), marginTop: space(2) }]}>
-        <Avatar profile={me} size={68} />
-        <View style={{ gap: 6 }}>
-          <Text style={styles.title}>{me.name}</Text>
-          <StatusPill label={tier === 'member' ? 'Member' : 'Free plan'} tone={tier === 'member' ? 'accent' : 'muted'} />
-        </View>
-      </View>
-
+    <View>
       <Text style={styles.label}>Handicap</Text>
       <TextInput
         keyboardType="numeric"
@@ -64,6 +185,6 @@ export default function ProfileScreen() {
           <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="alert" /></View>
         </ListRow>
       ) : null}
-    </Screen>
+    </View>
   );
 }
