@@ -11,7 +11,14 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const supabase: SupabaseClient | null =
   url && key
     ? createClient(url, key, {
-        auth: { storage: localStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+        auth: {
+          storage: localStorage,
+          autoRefreshToken: true,
+          persistSession: true,
+          flowType: 'pkce',
+          // On the website, finish an Apple/Google sign-in when the page comes back from it.
+          detectSessionInUrl: Platform.OS === 'web',
+        },
       })
     : null;
 

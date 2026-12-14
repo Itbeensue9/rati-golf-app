@@ -23,3 +23,16 @@ Without step 5 the app keeps running in preview mode on sample data.
 
 Apple and Google sign-in come later: they need the Apple Developer account and a Google Cloud
 project, and Apple requires "Sign in with Apple" whenever Google sign-in is offered.
+
+## Sign in with Apple and Google
+
+The app's sign-in screen has "Continue with Apple" and "Continue with Google".
+
+- **Google:** Google Cloud console → OAuth client (Web application) with the authorized redirect URI
+  `https://prchpfhrqawuinxtfdzs.supabase.co/auth/v1/callback`. Paste its Client ID and secret into
+  Supabase → Authentication → Sign In / Providers → Google.
+- **Apple** (needs the Apple Developer account): create a Services ID and a Sign in with Apple key, then fill in
+  Supabase → Authentication → Sign In / Providers → Apple. Add the app's bundle ID `com.stripeysociety.app`
+  to the Client IDs so the iPhone app's native Apple sheet works.
+- Supabase → Authentication → URL Configuration: Site URL `https://stripeysociety.com`, and redirect URLs
+  `https://stripeysociety.com/**` and `stripeysociety://**`.

@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from 'react-native';
 import { APP_NAME, COACH_NAME } from '../config';
 import { useIsDesktop } from '../hooks/useLayout';
+import { signInWithProvider } from '../lib/oauth';
 import { isLive } from '../lib/supabase';
 import { useStore } from '../state/AppStore';
 import { colors, fonts, radius, space } from '../theme';
 
 /**
  * Sign-in page. Live mode: we email a 6-digit code and you type it in, which works the
- * same on phone and computer. Preview mode: any email signs you in.
+ * same on phone and computer, or Continue with Apple / Google. Preview mode: any email signs you in.
  * One account means the same membership and progress on every device.
  */
 export function SignIn() {
@@ -35,6 +36,11 @@ export function SignIn() {
     if (!emailOk || busy) return;
     if (!isLive) return signIn(email);
     run(() => sendCode(email), () => setCodeSent(true));
+  };
+  const continueWith = (provider: 'apple' | 'google') => {
+    if (busy) return;
+    if (!isLive) return signIn(`${provider}-account@example.com`);
+    run(() => signInWithProvider(provider));
   };
   const submitCode = () => codeOk && !busy && run(() => verifyCode(email, code));
 
@@ -71,7 +77,7 @@ export function SignIn() {
         </>
       )}
       {error ? <Text style={{ fontFamily: fonts.body, color: colors.alert, fontSize: 14, marginTop: space(4) }}>{error}</Text> : null}
-      {!isLive ? (
+      {!codeSent ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), marginVertical: space(6) }}>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
@@ -79,15 +85,17 @@ export function SignIn() {
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
           </View>
           {(['logo-apple', 'logo-google'] as const).map((icon) => (
-            <Pressable key={icon} onPress={() => signIn(icon === 'logo-apple' ? 'apple-account@example.com' : 'google-account@example.com')}
+            <Pressable key={icon} disabled={busy} onPress={() => continueWith(icon === 'logo-apple' ? 'apple' : 'google')}
               style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space(2), borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: space(3), marginBottom: space(3) }}>
               <Ionicons name={icon} size={18} color={colors.text} />
               <Text style={{ fontFamily: fonts.medium, color: colors.text, fontSize: 15 }}>Continue with {icon === 'logo-apple' ? 'Apple' : 'Google'}</Text>
             </Pressable>
           ))}
-          <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 12, marginTop: space(4) }}>
-            Preview only: any email signs you in. Real accounts start once Supabase is connected.
-          </Text>
+          {!isLive ? (
+            <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 12, marginTop: space(4) }}>
+              Preview only: any email signs you in. Real accounts start once Supabase is connected.
+            </Text>
+          ) : null}
         </>
       ) : null}
     </View>
