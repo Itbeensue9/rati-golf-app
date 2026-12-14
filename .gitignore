@@ -45,3 +45,4 @@ dist/
 preview.html
 *.log
 .env*
+!.env.example
