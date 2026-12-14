@@ -122,3 +122,10 @@ create policy "delete own answers" on public.answers for delete to authenticated
 create policy "votes readable" on public.votes for select to authenticated using (true);
 create policy "own votes" on public.votes for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "remove own votes" on public.votes for delete to authenticated using (user_id = (select auth.uid()));
+
+-- New Supabase projects no longer expose new tables to the app automatically,
+-- so allow the signed-in app to reach these tables (the policies above still decide which rows).
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.lesson_progress, public.drill_completions, public.practice_days to authenticated;
+grant select, insert, update, delete on public.posts, public.answers to authenticated;
+grant select, insert, delete on public.votes to authenticated;

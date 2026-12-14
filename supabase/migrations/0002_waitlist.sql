@@ -11,3 +11,6 @@ alter table public.waitlist enable row level security;
 
 create policy "anyone can join the waitlist" on public.waitlist
   for insert to anon, authenticated with check (true);
+
+-- Allow adding to the waitlist only (no reading, editing or deleting from the website).
+grant insert on public.waitlist to anon, authenticated;
