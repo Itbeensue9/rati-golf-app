@@ -16,8 +16,8 @@ const perks = [
 
 // Prices are placeholders. RevenueCat will show the real App Store / Play prices.
 const plans = [
-  { id: 'year', label: 'Yearly', price: '$99.99 / year', note: 'Best value · 2 months free' },
-  { id: 'month', label: 'Monthly', price: '$9.99 / month', note: 'Cancel anytime' },
+  { id: 'year', label: 'Yearly', price: '$249 / year', note: 'Best value · save $99' },
+  { id: 'month', label: 'Monthly', price: '$29 / month', note: 'Cancel anytime' },
 ];
 
 export default function Paywall() {
