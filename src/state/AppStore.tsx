@@ -2,7 +2,8 @@
 // Preview mode (no Supabase settings): starts from sample data and keeps changes in memory.
 // Live mode: real accounts, and your profile, watched lessons, drills and practice days are
 // saved to Supabase so they match on phone and computer. The community still uses sample
-// data until the next step; membership comes from RevenueCat later.
+// data until the next step. Membership comes from Stripe on the website (memberships table);
+// App Store / Google Play billing comes later with RevenueCat.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLive, supabase } from '../lib/supabase';
 import * as sample from '../data/sample';
@@ -108,6 +109,30 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setCompletedDrills(new Set((drills.data ?? []).map((r) => r.drill_id as string)));
       setPracticeDays(new Set((days.data ?? []).map((r) => r.day as string)));
     })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  // Live mode: membership. Re-checks a few times right after Stripe checkout,
+  // because Stripe tells our server a moment after the member comes back.
+  useEffect(() => {
+    if (!supabase) return;
+    if (!userId) {
+      setTier('free');
+      return;
+    }
+    const db = supabase;
+    let cancelled = false;
+    const justJoined = typeof window !== 'undefined' && window.location?.search?.includes('joined=1');
+    const check = async (triesLeft: number) => {
+      const { data } = await db.from('memberships').select('status').eq('user_id', userId).maybeSingle();
+      if (cancelled) return;
+      const active = !!data && ['active', 'trialing', 'past_due'].includes(data.status);
+      setTier(active ? 'member' : 'free');
+      if (!active && triesLeft > 0) setTimeout(() => check(triesLeft - 1), 2000);
+    };
+    check(justJoined ? 10 : 0);
     return () => {
       cancelled = true;
     };
