@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     // Founding price ($19/month for life) for anyone who joined the waitlist.
     let lookupKey = plan === 'yearly' ? 'yearly' : 'monthly';
     if (lookupKey === 'monthly' && Date.now() < FOUNDING_ENDS.getTime()) {
-      const { data } = await db.from('waitlist').select('email').ilike('email', user.email).maybeSingle();
+      const { data } = await db.from('waitlist').select('email').ilike('email', user.email.replace(/[\\%_]/g, (c) => '\\' + c)).maybeSingle();
       const { count } = await db.from('memberships').select('user_id', { count: 'exact', head: true })
         .eq('plan', 'founding_monthly').in('status', ['active', 'trialing', 'past_due']);
       if (data && (count ?? 0) < FOUNDING_LIMIT) lookupKey = 'founding_monthly';
