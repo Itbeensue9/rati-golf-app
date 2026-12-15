@@ -1,7 +1,10 @@
-// The app's "memory" while it runs. For the prototype it starts from sample
-// data and keeps changes in memory. Later each action here becomes a call
-// to Supabase (posts, answers, votes) and RevenueCat (membership).
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+// The app's "memory" while it runs.
+// Preview mode (no Supabase settings): starts from sample data and keeps changes in memory.
+// Live mode: real accounts, and your profile, watched lessons, drills and practice days are
+// saved to Supabase so they match on phone and computer. The community still uses sample
+// data until the next step; membership comes from RevenueCat later.
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { isLive, supabase } from '../lib/supabase';
 import * as sample from '../data/sample';
 import type { AppNotification, Answer, Lesson, Post, Profile, Tier } from '../data/types';
 
@@ -30,8 +33,15 @@ type Store = {
   currentUserId: string;
   /** Signed-in email. Demo only: the real app checks this against the account backend. */
   signedInEmail: string | null;
+  /** Preview mode only: any email signs you in. */
   signIn: (email: string) => void;
+  /** Live mode: email a 6-digit code. Returns an error message, or null when sent. */
+  sendCode: (email: string) => Promise<string | null>;
+  /** Live mode: check the code. Returns an error message, or null when signed in. */
+  verifyCode: (email: string, code: string) => Promise<string | null>;
   signOut: () => void;
+  /** False until we know whether a saved sign-in exists (live mode). */
+  authReady: boolean;
   /** Practice: finished drills, and the days you practised (YYYY-MM-DD). */
   completedDrillIds: Set<string>;
   practiceDays: Set<string>;
@@ -47,16 +57,67 @@ const Ctx = createContext<Store | null>(null);
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [tier, setTier] = useState<Tier>('free');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(!isLive);
   const [coachMode, setCoachMode] = useState(false);
   const [me, setMe] = useState<Profile>(sample.profiles.find((p) => p.id === sample.ME_ID)!);
   const [posts, setPosts] = useState<Post[]>(sample.posts);
   const [answers, setAnswers] = useState<Answer[]>(sample.answers);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
-  const [watchedLessonIds, setWatched] = useState<Set<string>>(new Set(['drv-1']));
+  const [watchedLessonIds, setWatched] = useState<Set<string>>(new Set(isLive ? [] : ['drv-1']));
   const [notifications, setNotifications] = useState<AppNotification[]>(sample.notifications);
   // Demo: a couple of practice days already logged so the streak isn't empty.
-  const [completedDrillIds, setCompletedDrills] = useState<Set<string>>(new Set(['h-mirror-top']));
-  const [practiceDays, setPracticeDays] = useState<Set<string>>(new Set([daysAgo(1), daysAgo(2), daysAgo(4)]));
+  const [completedDrillIds, setCompletedDrills] = useState<Set<string>>(new Set(isLive ? [] : ['h-mirror-top']));
+  const [practiceDays, setPracticeDays] = useState<Set<string>>(new Set(isLive ? [] : [daysAgo(1), daysAgo(2), daysAgo(4)]));
+
+  // Live mode: follow the saved sign-in, and sign-ins / sign-outs as they happen.
+  useEffect(() => {
+    if (!supabase) return;
+    const apply = (email: string | null, id: string | null) => {
+      setSignedInEmail(email);
+      setUserId(id);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      apply(data.session?.user.email ?? null, data.session?.user.id ?? null);
+      setAuthReady(true);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
+      apply(session?.user.email ?? null, session?.user.id ?? null),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  // Live mode: load your saved profile and progress whenever you sign in.
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const db = supabase;
+    let cancelled = false;
+    (async () => {
+      const [profile, lessons, drills, days] = await Promise.all([
+        db.from('profiles').select('name, handicap, typical_miss, avatar_color').eq('id', userId).maybeSingle(),
+        db.from('lesson_progress').select('lesson_id'),
+        db.from('drill_completions').select('drill_id'),
+        db.from('practice_days').select('day'),
+      ]);
+      if (cancelled) return;
+      if (profile.data) {
+        const p = profile.data;
+        setMe((m) => ({ ...m, name: p.name, handicap: p.handicap === null ? null : Number(p.handicap), typicalMiss: p.typical_miss, avatarColor: p.avatar_color }));
+      }
+      setWatched(new Set((lessons.data ?? []).map((r) => r.lesson_id as string)));
+      setCompletedDrills(new Set((drills.data ?? []).map((r) => r.drill_id as string)));
+      setPracticeDays(new Set((days.data ?? []).map((r) => r.day as string)));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  /** Save in the background; the screen has already updated. */
+  const save = (write: PromiseLike<{ error: { message: string } | null }>) =>
+    write.then(({ error }) => {
+      if (error) console.warn('Could not save:', error.message);
+    });
   const [unreadPostIds, setUnreadPosts] = useState<Set<string>>(new Set(sample.unreadPostIds));
 
   const notify = (n: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) =>
@@ -77,16 +138,53 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       currentUserId,
       signedInEmail,
       signIn: (email) => setSignedInEmail(email.trim()),
-      signOut: () => setSignedInEmail(null),
+      sendCode: async (email) => {
+        if (!supabase) return 'Sign-in is not connected yet.';
+        try {
+          const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+          return error ? error.message : null;
+        } catch {
+          return "Couldn't reach the server. Check your connection and try again.";
+        }
+      },
+      verifyCode: async (email, code) => {
+        if (!supabase) return 'Sign-in is not connected yet.';
+        try {
+          const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+          return error ? 'That code did not work. Check it, or send a new one.' : null;
+        } catch {
+          return "Couldn't reach the server. Check your connection and try again.";
+        }
+      },
+      signOut: () => {
+        if (supabase) supabase.auth.signOut();
+        else setSignedInEmail(null);
+      },
+      authReady,
       completedDrillIds,
       practiceDays,
       completeDrill: (id) => {
+        const today = dayKey(new Date());
         setCompletedDrills((s) => new Set(s).add(id));
-        setPracticeDays((s) => new Set(s).add(dayKey(new Date())));
+        setPracticeDays((s) => new Set(s).add(today));
+        if (supabase && userId) {
+          save(supabase.from('drill_completions').upsert({ drill_id: id }, { onConflict: 'user_id,drill_id', ignoreDuplicates: true }));
+          save(supabase.from('practice_days').upsert({ day: today }, { onConflict: 'user_id,day', ignoreDuplicates: true }));
+        }
       },
       setTier,
       setCoachMode,
-      updateMe: (patch) => setMe((m) => ({ ...m, ...patch })),
+      updateMe: (patch) => {
+        setMe((m) => ({ ...m, ...patch }));
+        if (supabase && userId) {
+          const row: Record<string, unknown> = {};
+          if (patch.name !== undefined) row.name = patch.name;
+          if (patch.handicap !== undefined) row.handicap = patch.handicap;
+          if (patch.typicalMiss !== undefined) row.typical_miss = patch.typicalMiss;
+          if (patch.avatarColor !== undefined) row.avatar_color = patch.avatarColor;
+          if (Object.keys(row).length) save(supabase.from('profiles').update(row).eq('id', userId));
+        }
+      },
       addPost: (p) => {
         const id = `p${Date.now()}`;
         setPosts((all) => [{ ...p, id, authorId: sample.ME_ID, createdAt: Date.now(), upvotes: 0 }, ...all]);
@@ -120,7 +218,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         setPosts((all) => all.map((p) => (p.id === id ? { ...p, upvotes: p.upvotes + d } : p)));
         setAnswers((all) => all.map((a) => (a.id === id ? { ...a, upvotes: a.upvotes + d } : a)));
       },
-      markWatched: (lessonId) => setWatched((s) => new Set(s).add(lessonId)),
+      markWatched: (lessonId) => {
+        setWatched((s) => new Set(s).add(lessonId));
+        if (supabase && userId) {
+          save(supabase.from('lesson_progress').upsert({ lesson_id: lessonId }, { onConflict: 'user_id,lesson_id', ignoreDuplicates: true }));
+        }
+      },
       canWatch: (lesson) => lesson.free || tier === 'member',
       notifications,
       unreadCount: notifications.filter((n) => !n.read).length,
@@ -135,7 +238,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

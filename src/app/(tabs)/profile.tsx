@@ -138,7 +138,7 @@ function GameView() {
 }
 
 function SettingsView() {
-  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds } = useStore();
+  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds, signedInEmail, signOut } = useStore();
   const unanswered = posts.filter((p) => !answers.some((a) => a.postId === p.id && isCoach(a.authorId))).length;
   const n = watchedLessonIds.size;
 
@@ -173,6 +173,12 @@ function SettingsView() {
           <Text style={styles.rowSub}>Tap to switch back to free (demo)</Text>
         </ListRow>
       )}
+      {signedInEmail ? (
+        <ListRow left={<Ionicons name="log-out-outline" size={24} color={colors.textMuted} />} onPress={signOut}>
+          <Text style={styles.rowTitle}>Sign out</Text>
+          <Text style={styles.rowSub}>{signedInEmail}</Text>
+        </ListRow>
+      ) : null}
 
       <SectionHeader title="Coach tools (demo)" />
       <ListRow left={<Ionicons name="ribbon-outline" size={24} color={colors.gold} />} right={<Switch value={coachMode} onValueChange={setCoachMode} trackColor={{ true: colors.gold, false: colors.surfaceAlt }} />}>

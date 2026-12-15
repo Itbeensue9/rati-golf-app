@@ -12,6 +12,7 @@ import { DesktopSidebar } from '../components/DesktopSidebar';
 import { NotificationBanner } from '../components/NotificationBanner';
 import { SignIn } from '../components/SignIn';
 import { useIsDesktop } from '../hooks/useLayout';
+import { isLive } from '../lib/supabase';
 import { View } from 'react-native';
 import { AppStoreProvider, useStore } from '../state/AppStore';
 import { colors, fonts } from '../theme';
@@ -40,7 +41,13 @@ export default function RootLayout() {
 /** Phone: the stack with bottom tabs. Computer: sign-in first, then a sidebar beside the stack. */
 function Shell() {
   const desktop = useIsDesktop();
-  const { signedInEmail } = useStore();
+  const { signedInEmail, authReady } = useStore();
+  // Preview mode keeps the prototype's behaviour (sign-in on computers only).
+  // Live mode: everyone signs in, on every device, so progress follows the account.
+  const gate = !signedInEmail && (desktop || isLive);
+  const signInCover = gate ? (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg }}>{authReady ? <SignIn /> : null}</View>
+  ) : null;
   const stack = (
     <Stack
       screenOptions={{
@@ -63,13 +70,13 @@ function Shell() {
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
     </Stack>
   );
-  if (!desktop) return stack;
+  if (!desktop) return <View style={{ flex: 1, backgroundColor: colors.bg }}>{stack}{signInCover}</View>;
   // The navigator always stays mounted; the sign-in page covers it until you sign in.
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
       <DesktopSidebar />
       <View style={{ flex: 1 }}>{stack}</View>
-      {!signedInEmail ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><SignIn /></View> : null}
+      {signInCover}
     </View>
   );
 }
