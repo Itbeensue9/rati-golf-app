@@ -38,6 +38,12 @@
       "expo-web-browser",
       "expo-apple-authentication"
     ],
-    "scheme": "stripeysociety"
+    "scheme": "stripeysociety",
+    "owner": "stripey-society",
+    "extra": {
+      "eas": {
+        "projectId": "c51aa228-5184-4d73-8ba1-91802e8138d8"
+      }
+    }
   }
 }
