@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DesktopSidebar } from '../components/DesktopSidebar';
 import { NotificationBanner } from '../components/NotificationBanner';
+import { Questionnaire } from '../components/Questionnaire';
 import { SignIn } from '../components/SignIn';
 import { useIsDesktop } from '../hooks/useLayout';
 import { isLive } from '../lib/supabase';
@@ -39,12 +40,14 @@ export default function RootLayout() {
 /** Phone: the stack with bottom tabs. Computer: sign-in first, then a sidebar beside the stack. */
 function Shell() {
   const desktop = useIsDesktop();
-  const { signedInEmail, authReady } = useStore();
+  const { signedInEmail, authReady, me, profileReady } = useStore();
   // Preview mode keeps the prototype's behaviour (sign-in on computers only).
   // Live mode: everyone signs in, on every device, so progress follows the account.
   const gate = !signedInEmail && (desktop || isLive);
-  const signInCover = gate ? (
-    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg }}>{authReady ? <SignIn /> : null}</View>
+  // After sign-in, every member answers the welcome questionnaire once.
+  const ask = !gate && profileReady && !me.onboarded;
+  const signInCover = gate || ask ? (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg }}>{gate ? (authReady ? <SignIn /> : null) : <Questionnaire />}</View>
   ) : null;
   const stack = (
     <Stack

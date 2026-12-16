@@ -30,7 +30,7 @@ function Meta({ drill }: { drill: Drill }) {
 export function PracticePlan() {
   const { me, completedDrillIds } = useStore();
   const desktop = useIsDesktop();
-  const [place, setPlace] = useState<Drill['place']>('range');
+  const [place, setPlace] = useState<Drill['place']>(me.questionnaire?.practicePlace === 'Home' ? 'home' : 'range');
   const list = drillsFor(place, me.typicalMiss);
   const next = list.find((d) => !completedDrillIds.has(d.id)) ?? list[0];
   const rest = list.filter((d) => d.id !== next.id);

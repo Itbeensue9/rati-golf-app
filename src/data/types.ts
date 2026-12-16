@@ -39,6 +39,20 @@ export type Profile = {
   typicalMiss: string;
   isCoach?: boolean;
   avatarColor: string;
+  /** True once the member has finished the welcome questionnaire. */
+  onboarded?: boolean;
+  questionnaire?: Questionnaire;
+};
+
+/** Answers from the welcome questionnaire every new member fills in. */
+export type Questionnaire = {
+  experience: string;
+  usualScore: string;
+  driverCarry: string;
+  goal: string;
+  practiceOften: string;
+  practicePlace: 'Range' | 'Home' | 'Both';
+  notes: string;
 };
 
 export type Answer = {

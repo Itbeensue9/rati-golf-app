@@ -5,12 +5,13 @@ import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, Segmented, StatusPill, TopBar, styles } from '../../components/ui';
 import { COACH_NAME } from '../../config';
 import { drills } from '../../data/drills';
+import { MISSES } from '../../data/questionnaire';
 import { ME_ID } from '../../data/sample';
 import { useIsDesktop } from '../../hooks/useLayout';
 import { dayKey, isCoach, useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
 
-const misses = ['Slice', 'Hook', 'Fat shots', 'Thin shots', 'Block right', 'Pull left', 'Short off the tee'];
+const misses = MISSES;
 
 const DAY_LETTERS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
@@ -138,7 +139,7 @@ function GameView() {
 }
 
 function SettingsView() {
-  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds, signedInEmail, signOut } = useStore();
+  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds, signedInEmail, signOut, retakeQuestionnaire } = useStore();
   const unanswered = posts.filter((p) => !answers.some((a) => a.postId === p.id && isCoach(a.authorId))).length;
   const n = watchedLessonIds.size;
 
@@ -157,6 +158,11 @@ function SettingsView() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginBottom: space(2) }}>
         {misses.map((m) => <Chip key={m} label={m} active={me.typicalMiss === m} onPress={() => updateMe({ typicalMiss: m })} />)}
       </View>
+
+      <ListRow left={<Ionicons name="clipboard-outline" size={24} color={colors.accent} />} onPress={retakeQuestionnaire}>
+        <Text style={styles.rowTitle}>Retake the questionnaire</Text>
+        <Text style={styles.rowSub}>Update your answers and get a new starting plan</Text>
+      </ListRow>
 
       <SectionHeader title="Account" />
       <ListRow left={<Ionicons name="play-circle-outline" size={24} color={colors.accent} />} right={<Text style={styles.metaText}>{n}</Text>}>
