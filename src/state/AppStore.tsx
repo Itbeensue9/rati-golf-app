@@ -4,9 +4,11 @@
 // saved to Supabase so they match on phone and computer, and the community (questions,
 // answers, upvotes and drill check-ins) is shared between members. Membership comes from RevenueCat later.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { isLive, supabase } from '../lib/supabase';
 import * as Crypto from 'expo-crypto';
-import { COACH_MESSAGES, fillMessage, firstName, type CoachMoment } from '../data/coachMessages';
+import { COACH_MESSAGES, STREAK_REMINDER, fillMessage, firstName, type CoachMoment } from '../data/coachMessages';
+import { getPushToken, scheduleStreakReminder } from '../lib/push';
 import * as sample from '../data/sample';
 import type { AppNotification, Answer, DrillReport, Lesson, Post, Profile, Questionnaire, Tier } from '../data/types';
 
@@ -175,6 +177,25 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     const vars = { name: firstName(me.name), course };
     notify({ kind: 'coach', title: fillMessage(m.title, vars), body: fillMessage(m.body, vars), href: m.href });
   };
+
+  // Live mode, once a member is set up: allow notifications and save this phone's push token,
+  // so answers to their questions reach them even when the app is closed.
+  useEffect(() => {
+    if (!supabase || !userId || !profileReady || !me.onboarded) return;
+    const db = supabase;
+    getPushToken().then((token) => {
+      if (!token) return;
+      db.from('push_tokens')
+        .upsert({ token, user_id: userId, platform: Platform.OS, updated_at: new Date().toISOString() }, { onConflict: 'token' })
+        .then(({ error }) => error && console.warn('Could not save push token:', error.message));
+    });
+  }, [userId, profileReady, me.onboarded]);
+
+  // Keep Rati's 6 PM practice reminder pointed at the next day without practice.
+  useEffect(() => {
+    if (!me.onboarded) return;
+    scheduleStreakReminder(practiceDays.has(dayKey(new Date())), STREAK_REMINDER.title, STREAK_REMINDER.body);
+  }, [practiceDays, me.onboarded]);
 
   /** Save in the background; the screen has already updated. */
   const save = (write: PromiseLike<{ error: { message: string } | null }>) =>

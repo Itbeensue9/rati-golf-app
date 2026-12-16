@@ -1,4 +1,6 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { useEffect } from 'react';
+import { onNotificationTap } from '../lib/push';
 // Import only the font weights we use, so the app stays small.
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
@@ -40,6 +42,8 @@ export default function RootLayout() {
 /** Phone: the stack with bottom tabs. Computer: sign-in first, then a sidebar beside the stack. */
 function Shell() {
   const desktop = useIsDesktop();
+  // Tapping a push notification opens the screen it is about.
+  useEffect(() => onNotificationTap((href) => router.push(href as never)), []);
   const { signedInEmail, authReady, me, profileReady } = useStore();
   // Preview mode keeps the prototype's behaviour (sign-in on computers only).
   // Live mode: everyone signs in, on every device, so progress follows the account.

@@ -56,6 +56,12 @@ export const COACH_MESSAGES: Record<CoachMoment, { title: string; body: string; 
   },
 };
 
+/** Rati's evening reminder, sent by the phone at 6 PM on a day without practice. */
+export const STREAK_REMINDER = {
+  title: "Five minutes counts",
+  body: "No practice yet today. One quick drill at home keeps your streak alive. — Rati",
+};
+
 /** A member's first name for a friendly greeting, or "there" if we don't know it yet. */
 export function firstName(name: string) {
   const first = name.trim().split(' ')[0];
