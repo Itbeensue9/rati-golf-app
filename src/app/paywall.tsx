@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
 import { APP_NAME, COACH_NAME } from '../config';
+import { startCheckout, webCheckoutAvailable, type Plan } from '../lib/billing';
+import { isLive } from '../lib/supabase';
 import { useStore } from '../state/AppStore';
 import { colors, fonts, radius, space } from '../theme';
 
@@ -14,15 +16,37 @@ const perks = [
   `Priority answers from ${COACH_NAME}`,
 ];
 
-// Prices are placeholders. RevenueCat will show the real App Store / Play prices.
-const plans = [
-  { id: 'year', label: 'Yearly', price: '$249 / year', note: 'Best value · save $99' },
-  { id: 'month', label: 'Monthly', price: '$29 / month', note: 'Cancel anytime' },
+// Website prices come from Stripe. Phone prices will come from the App Store / Play (RevenueCat).
+const plans: { id: Plan; label: string; price: string; note: string }[] = [
+  { id: 'yearly', label: 'Yearly', price: '$249 / year', note: 'Best value · save $99' },
+  { id: 'monthly', label: 'Monthly', price: '$29 / month', note: 'Cancel anytime · Waitlist members pay $19 for life' },
 ];
 
 export default function Paywall() {
-  const { setTier } = useStore();
-  const [plan, setPlan] = useState('year');
+  const { setTier, signedInEmail, tier } = useStore();
+  const [plan, setPlan] = useState<Plan>('yearly');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const join = async () => {
+    if (!isLive) {
+      setTier('member');
+      router.back();
+      return;
+    }
+    if (!signedInEmail) {
+      router.replace('/profile');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await startCheckout(plan);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
   return (
     <Screen edges={['bottom']}>
       <Image source={require('../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ alignSelf: 'center', width: 260, height: 105, marginBottom: space(3) }} />
@@ -42,8 +66,19 @@ export default function Paywall() {
           </Pressable>
         ))}
       </View>
-      <Button label="Start 7-day free trial" onPress={() => { setTier('member'); router.back(); }} />
-      <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(3) }]}>Demo only. No real payment happens in this prototype.</Text>
+      {tier === 'member' ? (
+        <Text style={[styles.body, { textAlign: 'center' }]}>You're a member. Enjoy every lesson!</Text>
+      ) : isLive && !webCheckoutAvailable ? (
+        <Text style={[styles.muted, { textAlign: 'center' }]}>Memberships in the app are coming soon.</Text>
+      ) : busy ? (
+        <ActivityIndicator color={colors.accent} />
+      ) : (
+        <Button label={isLive && !signedInEmail ? 'Sign in to join' : 'Join now'} onPress={join} />
+      )}
+      {error ? <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(3), color: colors.accent }]}>{error}</Text> : null}
+      <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(3) }]}>
+        {isLive ? 'Secure payment by Stripe. Cancel anytime from your profile.' : 'Demo only. No real payment happens in this prototype.'}
+      </Text>
     </Screen>
   );
 }
