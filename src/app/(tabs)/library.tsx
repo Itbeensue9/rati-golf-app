@@ -34,7 +34,7 @@ export default function Train() {
   });
 
   return (
-    <Screen>
+    <Screen tabBar>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       <Text style={[styles.title, { marginBottom: space(4) }]}>Train</Text>
       <UnderlineTabs tabs={[{ id: 'courses', label: 'Courses' }, { id: 'practice', label: 'Practice' }]} value={tab} onChange={setTab} />

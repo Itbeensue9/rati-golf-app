@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName } from '../../components/ui';
+import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName, CoachPortrait } from '../../components/ui';
 import { APP_NAME, COACH_NAME, GREETING } from '../../config';
 import { categories, courses, lessons } from '../../data/sample';
 import { useIsDesktop } from '../../hooks/useLayout';
@@ -19,7 +19,7 @@ export default function Home() {
   const trending = [...posts].sort((a, b) => b.upvotes - a.upvotes).slice(0, 3);
 
   return (
-    <Screen>
+    <Screen tabBar>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       {desktop ? null : <Text style={[styles.muted, { fontFamily: fonts.displayItalic, fontSize: 15 }]}>{GREETING}</Text>}
       {/* On a computer the logo is already in the sidebar, so greet by name instead. */}
@@ -29,9 +29,9 @@ export default function Home() {
         <Image source={require('../../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ width: 210, height: 85, marginLeft: 4, marginTop: space(1), marginBottom: space(3) }} />
       )}
 
-      {/* What's new: red highlight so updates are hard to miss */}
+      {/* What's new: a calm gold highlight, since it's usually good news */}
       {latest ? (
-        <Pressable onPress={() => router.push('/notifications')} style={[styles.row, { gap: space(3), padding: space(4), marginBottom: space(4), borderRadius: radius.lg, backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: 'rgba(255,59,59,0.45)' }]}>
+        <Pressable onPress={() => router.push('/notifications')} style={[styles.row, { gap: space(3), padding: space(4), marginBottom: space(4), borderRadius: radius.lg, backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: colors.hairline }]}>
           <View>
             <Ionicons name="notifications" size={22} color={colors.alert} />
           </View>
@@ -46,7 +46,7 @@ export default function Home() {
       {/* Flagship course */}
       <Pressable onPress={() => router.push(`/course/${flagship.id}`)}>
         <Artwork style={{ borderRadius: radius.lg, padding: space(5), paddingTop: space(6), alignItems: 'stretch', justifyContent: 'flex-start' }}>
-          <Text style={{ color: colors.accent, fontSize: 11, fontFamily: fonts.medium, letterSpacing: 2, textTransform: 'uppercase' }}>The flagship course</Text>
+          <CoachPortrait size={40} caption="The flagship course" />
           <Text style={{ color: colors.text, fontSize: 34, lineHeight: 40, fontFamily: fonts.display, marginTop: space(3) }}>{flagship.title}</Text>
           <Text style={{ color: '#CFC8BC', fontSize: 16, fontFamily: fonts.displayItalic, marginTop: space(2) }}>{flagship.subtitle}</Text>
           <View style={{ height: 2, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 1, marginTop: space(6) }}>

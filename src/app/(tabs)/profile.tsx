@@ -51,7 +51,7 @@ export default function MyGameScreen() {
   const { me, tier } = useStore();
   const desktop = useIsDesktop();
   return (
-    <Screen maxWidth={900}>
+    <Screen maxWidth={900} tabBar>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       <View style={[styles.row, { gap: space(4), marginBottom: space(5) }]}>
         <Avatar profile={me} size={56} />

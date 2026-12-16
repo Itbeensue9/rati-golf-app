@@ -76,7 +76,7 @@ export function SignIn() {
           </Pressable>
         </>
       )}
-      {error ? <Text style={{ fontFamily: fonts.body, color: colors.alert, fontSize: 14, marginTop: space(4) }}>{error}</Text> : null}
+      {error ? <Text style={{ fontFamily: fonts.body, color: colors.error, fontSize: 14, marginTop: space(4) }}>{error}</Text> : null}
       {!codeSent ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), marginVertical: space(6) }}>
