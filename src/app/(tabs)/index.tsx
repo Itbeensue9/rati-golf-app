@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Artwork, Badge, Button, CourseCard, PostRow, Screen, SectionHeader, TopBar, styles, type IconName, CoachPortrait } from '../../components/ui';
-import { APP_NAME, COACH_NAME, GREETING } from '../../config';
+import { APP_NAME, COACH_NAME, COACH_PHOTO_WIDE, GREETING } from '../../config';
 import { categories, courses, lessons } from '../../data/sample';
 import { useIsDesktop } from '../../hooks/useLayout';
 import { useStore } from '../../state/AppStore';
@@ -46,6 +46,11 @@ export default function Home() {
       {/* Flagship course */}
       <Pressable onPress={() => router.push(`/course/${flagship.id}`)}>
         <Artwork style={{ borderRadius: radius.lg, padding: space(5), paddingTop: space(6), alignItems: 'stretch', justifyContent: 'flex-start' }}>
+          {COACH_PHOTO_WIDE ? (
+            <View style={{ height: 190, overflow: 'hidden', marginHorizontal: -space(5), marginTop: -space(6), marginBottom: space(5) }}>
+              <Image source={COACH_PHOTO_WIDE} accessibilityLabel={COACH_NAME} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+            </View>
+          ) : null}
           <CoachPortrait size={40} caption="The flagship course" />
           <Text style={{ color: colors.text, fontSize: 34, lineHeight: 40, fontFamily: fonts.display, marginTop: space(3) }}>{flagship.title}</Text>
           <Text style={{ color: '#CFC8BC', fontSize: 16, fontFamily: fonts.displayItalic, marginTop: space(2) }}>{flagship.subtitle}</Text>

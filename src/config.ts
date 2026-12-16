@@ -7,9 +7,9 @@ export const GREETING = 'Welcome back to the Society'; // line above the app nam
 export const COACH_NAME = 'Coach Rati';
 
 // Rati's photo, shown on Home, course pages, lesson videos and coach answers.
-// To add it: put a square photo at assets/coach.jpg and change null to require('../assets/coach.jpg').
-// Until then the app shows a gold monogram in its place.
-export const COACH_PHOTO: ImageSourcePropType | null = null;
+// Set either to null to show a gold monogram / plain artwork instead.
+export const COACH_PHOTO: ImageSourcePropType | null = require('../assets/coach.jpg'); // square, for round portraits
+export const COACH_PHOTO_WIDE: ImageSourcePropType | null = require('../assets/coach-wide.jpg'); // 16:9, behind videos and the Home card
 
 // 1-on-1 coaching happens on Skillest, not in this app. These links come from Rati's Skillest account.
 export const SKILLEST_BOOKING_URL = 'https://skillest.com/@ratigolf/bookings';

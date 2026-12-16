@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
-import { COACH_NAME, COACH_PHOTO } from '../config';
+import { COACH_NAME, COACH_PHOTO, COACH_PHOTO_WIDE } from '../config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Course, Post, Profile } from '../data/types';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../state/AppStore';
@@ -328,7 +328,12 @@ export function PostRow({ post }: { post: Post }) {
 export function VideoPlaceholder({ title, locked, onPress }: { title: string; locked?: boolean; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.video, { overflow: 'hidden' }]}>
-      {COACH_PHOTO ? <Image source={COACH_PHOTO} resizeMode="cover" style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} /> : <Artwork style={StyleSheet.absoluteFill} />}
+      {COACH_PHOTO_WIDE ? (
+        <>
+          <Image source={COACH_PHOTO_WIDE} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.45)' }]} />
+        </>
+      ) : <Artwork style={StyleSheet.absoluteFill} />}
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: locked ? colors.goldSoft : colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={locked ? 'lock-closed' : 'play'} size={28} color={locked ? colors.gold : colors.accent} />
       </View>
