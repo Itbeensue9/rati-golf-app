@@ -309,7 +309,7 @@ export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: space(4), paddingBottom: 130 },
   scrollContentDesktop: { paddingHorizontal: space(10), paddingTop: space(8), paddingBottom: space(16), width: '100%', alignSelf: 'center' },
-  title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.3 },
+  title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.6 },
   muted: { color: colors.textMuted, fontSize: 15, lineHeight: 22, fontFamily: fonts.body },
   body: { color: colors.text, fontSize: 16, lineHeight: 25, fontFamily: fonts.body },
   link: { color: colors.accent, fontFamily: fonts.medium, fontSize: 14, letterSpacing: 0.3 },

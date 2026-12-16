@@ -1,6 +1,6 @@
 // One place for colors, fonts and spacing so the whole app stays consistent.
 // Upscale look: deep black, warm ivory text, champagne gold accent,
-// serif headings (Playfair Display) with a clean sans body (Inter).
+// One typeface everywhere (Inter); only the logo image has its own lettering.
 export const colors = {
   bg: '#0A0A0A',
   surface: '#141414', // search bar, inputs, tab bar
@@ -26,8 +26,8 @@ export const colors = {
 };
 
 export const fonts = {
-  display: 'PlayfairDisplay_600SemiBold',
-  displayItalic: 'PlayfairDisplay_400Regular_Italic',
+  display: 'Inter_600SemiBold',
+  displayItalic: 'Inter_400Regular',
   body: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
