@@ -5,14 +5,15 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COACH_NAME } from '../config';
+import { COACH_NAME, WELCOME_NOTE } from '../config';
 import { drillsFor } from '../data/drills';
+import { firstName } from '../data/coachMessages';
 import { MISSES, OPTIONS, startingCourseId } from '../data/questionnaire';
 import type { Questionnaire as Answers } from '../data/types';
 import { getCourse, useStore } from '../state/AppStore';
 import { colors, fonts, radius, space } from '../theme';
 import { OneOnOne } from './OneOnOne';
-import { Button, styles } from './ui';
+import { Button, CoachPortrait, styles } from './ui';
 
 const blank: Answers = { experience: '', usualScore: '', driverCarry: '', goal: '', practiceOften: '', practicePlace: 'Range', notes: '' };
 
@@ -118,6 +119,10 @@ export function Questionnaire() {
           </>
         ) : (
           <>
+            <View style={{ borderWidth: 1, borderColor: colors.hairline, borderRadius: radius.lg, padding: space(5), marginBottom: space(8), backgroundColor: colors.surface }}>
+              <CoachPortrait size={52} caption="A note from your coach" />
+              <Text style={[styles.body, { marginTop: space(4) }]}>{WELCOME_NOTE.replace('{name}', firstName(me.name))}</Text>
+            </View>
             <Text style={[styles.title, { fontSize: 30, lineHeight: 36 }]}>Your starting plan</Text>
             <Text style={[styles.muted, { marginBottom: space(6) }]}>Built from your answers. You can change them any time in My Game › Settings.</Text>
             {[

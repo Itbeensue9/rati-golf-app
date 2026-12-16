@@ -11,6 +11,7 @@ const kindIcon: Record<NotificationKind, IconName> = {
   lesson: 'play-circle',
   video: 'videocam',
   upvote: 'arrow-up-circle',
+  coach: 'person-circle',
 };
 
 export default function Notifications() {

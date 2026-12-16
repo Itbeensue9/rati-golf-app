@@ -1,10 +1,12 @@
 // The app's "memory" while it runs.
 // Preview mode (no Supabase settings): starts from sample data and keeps changes in memory.
 // Live mode: real accounts, and your profile, watched lessons, drills and practice days are
-// saved to Supabase so they match on phone and computer. The community still uses sample
-// data until the next step; membership comes from RevenueCat later.
+// saved to Supabase so they match on phone and computer, and the community (questions,
+// answers, upvotes and drill check-ins) is shared between members. Membership comes from RevenueCat later.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLive, supabase } from '../lib/supabase';
+import * as Crypto from 'expo-crypto';
+import { COACH_MESSAGES, fillMessage, firstName, type CoachMoment } from '../data/coachMessages';
 import * as sample from '../data/sample';
 import type { AppNotification, Answer, DrillReport, Lesson, Post, Profile, Questionnaire, Tier } from '../data/types';
 
@@ -58,6 +60,14 @@ type Store = {
 };
 
 /** Local date as YYYY-MM-DD, used for the practice streak. */
+/** How many days in a row, ending today, are in the set. */
+function daysInARow(days: Set<string>) {
+  let n = 0;
+  const d = new Date();
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
 
@@ -72,13 +82,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // Every member starts with the welcome questionnaire, in the preview too.
   const [me, setMe] = useState<Profile>({ ...sample.profiles.find((p) => p.id === sample.ME_ID)!, onboarded: false });
   const [profileReady, setProfileReady] = useState(!isLive);
-  // Sample data for now, like the community; moves to Supabase with the community.
-  const [drillReports, setDrillReports] = useState<DrillReport[]>(sample.drillReports);
-  const [posts, setPosts] = useState<Post[]>(sample.posts);
-  const [answers, setAnswers] = useState<Answer[]>(sample.answers);
+  // Members' drill check-ins (shared in live mode).
+  const [drillReports, setDrillReports] = useState<DrillReport[]>(isLive ? [] : sample.drillReports);
+  const [posts, setPosts] = useState<Post[]>(isLive ? [] : sample.posts);
+  const [answers, setAnswers] = useState<Answer[]>(isLive ? [] : sample.answers);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [watchedLessonIds, setWatched] = useState<Set<string>>(new Set(isLive ? [] : ['drv-1']));
-  const [notifications, setNotifications] = useState<AppNotification[]>(sample.notifications);
+  const [notifications, setNotifications] = useState<AppNotification[]>(isLive ? [] : sample.notifications);
   // Demo: a couple of practice days already logged so the streak isn't empty.
   const [completedDrillIds, setCompletedDrills] = useState<Set<string>>(new Set(isLive ? [] : ['h-mirror-top']));
   const [practiceDays, setPracticeDays] = useState<Set<string>>(new Set(isLive ? [] : [daysAgo(1), daysAgo(2), daysAgo(4)]));
@@ -123,6 +133,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setWatched(new Set((lessons.data ?? []).map((r) => r.lesson_id as string)));
       setCompletedDrills(new Set((drills.data ?? []).map((r) => r.drill_id as string)));
       setPracticeDays(new Set((days.data ?? []).map((r) => r.day as string)));
+      await loadCommunity(db, userId);
+      if (cancelled) return;
       // If the profile couldn't load, don't block the app with the questionnaire.
       if (!profile.data) setMe((m) => ({ ...m, onboarded: true }));
       setProfileReady(true);
@@ -132,18 +144,51 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     };
   }, [userId]);
 
+  /** Live mode: load the shared community: member names, questions, answers, upvotes and drill check-ins. */
+  const loadCommunity = async (db: NonNullable<typeof supabase>, me: string) => {
+    const [people, postRows, answerRows, voteRows, reportRows] = await Promise.all([
+      db.from('profiles').select('id, name, handicap, typical_miss, avatar_color, is_coach'),
+      db.from('posts').select('id, author_id, category_id, title, body, has_swing_video, created_at').order('created_at', { ascending: false }).limit(500),
+      db.from('answers').select('id, post_id, author_id, body, linked_lesson_id, created_at'),
+      db.from('votes').select('user_id, target_id'),
+      db.from('drill_reports').select('id, drill_id, user_id, worked, body, created_at').order('created_at', { ascending: false }).limit(500),
+    ]);
+    liveProfiles.clear();
+    for (const r of people.data ?? []) {
+      liveProfiles.set(r.id, { id: r.id, name: r.name, handicap: r.handicap === null ? null : Number(r.handicap), typicalMiss: r.typical_miss, avatarColor: r.avatar_color, isCoach: r.is_coach });
+    }
+    const counts = new Map<string, number>();
+    const mine = new Set<string>();
+    for (const v of voteRows.data ?? []) {
+      counts.set(v.target_id, (counts.get(v.target_id) ?? 0) + 1);
+      if (v.user_id === me) mine.add(v.target_id);
+    }
+    setPosts((postRows.data ?? []).map((r) => ({ id: r.id, authorId: r.author_id, categoryId: r.category_id, title: r.title, body: r.body, hasSwingVideo: r.has_swing_video, createdAt: Date.parse(r.created_at), upvotes: counts.get(r.id) ?? 0 })));
+    setAnswers((answerRows.data ?? []).map((r) => ({ id: r.id, postId: r.post_id, authorId: r.author_id, body: r.body, linkedLessonId: r.linked_lesson_id ?? undefined, createdAt: Date.parse(r.created_at), upvotes: counts.get(r.id) ?? 0 })));
+    setVotedIds(mine);
+    setDrillReports((reportRows.data ?? []).map((r) => ({ id: r.id, drillId: r.drill_id, authorId: r.user_id, worked: r.worked, body: r.body, createdAt: Date.parse(r.created_at) })));
+  };
+
+  /** A note from Coach Rati, sent automatically at a moment that matters (see data/coachMessages.ts). */
+  const coachNote = (moment: CoachMoment, course?: string) => {
+    const m = COACH_MESSAGES[moment];
+    const vars = { name: firstName(me.name), course };
+    notify({ kind: 'coach', title: fillMessage(m.title, vars), body: fillMessage(m.body, vars), href: m.href });
+  };
+
   /** Save in the background; the screen has already updated. */
   const save = (write: PromiseLike<{ error: { message: string } | null }>) =>
     write.then(({ error }) => {
       if (error) console.warn('Could not save:', error.message);
     });
-  const [unreadPostIds, setUnreadPosts] = useState<Set<string>>(new Set(sample.unreadPostIds));
+  const [unreadPostIds, setUnreadPosts] = useState<Set<string>>(new Set(isLive ? [] : sample.unreadPostIds));
 
   const notify = (n: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) =>
     setNotifications((all) => [{ ...n, id: `n${Date.now()}`, createdAt: Date.now(), read: false }, ...all]);
 
   // In coach mode, new answers are posted as Coach Rati (to demo the badge).
-  const currentUserId = coachMode ? sample.COACH_ID : sample.ME_ID;
+  // Live mode: you are always yourself (Rati's account is marked as coach in Supabase).
+  const currentUserId = userId ?? (coachMode ? sample.COACH_ID : sample.ME_ID);
 
   const value = useMemo<Store>(
     () => ({
@@ -184,6 +229,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       practiceDays,
       completeDrill: (id) => {
         const today = dayKey(new Date());
+        if (completedDrillIds.size === 0) coachNote('firstDrill');
+        if (!practiceDays.has(today)) {
+          const run = daysInARow(new Set(practiceDays).add(today));
+          if (run === 3) coachNote('streak3');
+          if (run === 7) coachNote('streak7');
+        }
         setCompletedDrills((s) => new Set(s).add(id));
         setPracticeDays((s) => new Set(s).add(today));
         if (supabase && userId) {
@@ -193,9 +244,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       profileReady,
       drillReports,
-      addDrillReport: (drillId, worked, body) =>
-        setDrillReports((all) => [{ id: `dr${Date.now()}`, drillId, worked, body, authorId: sample.ME_ID, createdAt: Date.now() }, ...all]),
+      addDrillReport: (drillId, worked, body) => {
+        if (!drillReports.some((r) => r.authorId === currentUserId)) coachNote('firstCheckIn');
+        const id = Crypto.randomUUID();
+        setDrillReports((all) => [{ id, drillId, worked, body, authorId: currentUserId, createdAt: Date.now() }, ...all]);
+        if (supabase && userId) save(supabase.from('drill_reports').insert({ id, drill_id: drillId, worked, body }));
+      },
       completeQuestionnaire: (q, typicalMiss, handicap) => {
+        if (!me.onboarded && !me.questionnaire) coachNote('welcome');
         setMe((m) => ({ ...m, questionnaire: q, typicalMiss, handicap, onboarded: true }));
         if (supabase && userId) {
           save(supabase.from('member_questionnaires').upsert({ answers: q, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
@@ -217,9 +273,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }
       },
       addPost: (p) => {
-        const id = `p${Date.now()}`;
-        setPosts((all) => [{ ...p, id, authorId: sample.ME_ID, createdAt: Date.now(), upvotes: 0 }, ...all]);
-        // DEMO: pretend the coach replies a few seconds later, so you can see the notification pop.
+        const id = Crypto.randomUUID();
+        if (!posts.some((x) => x.authorId === currentUserId)) coachNote('firstQuestion');
+        setPosts((all) => [{ ...p, id, authorId: currentUserId, createdAt: Date.now(), upvotes: 0 }, ...all]);
+        if (supabase && userId) {
+          save(supabase.from('posts').insert({ id, category_id: p.categoryId, title: p.title, body: p.body, has_swing_video: p.hasSwingVideo }));
+          return id;
+        }
+        // PREVIEW ONLY: pretend the coach replies a few seconds later, so you can see the notification pop.
         // In the real app this comes from a push notification when Rati answers.
         setTimeout(() => {
           setAnswers((all) => [
@@ -232,11 +293,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }, 5000);
         return id;
       },
-      addAnswer: (postId, body, linkedLessonId) =>
-        setAnswers((all) => [
-          ...all,
-          { id: `a${Date.now()}`, postId, body, linkedLessonId, authorId: currentUserId, createdAt: Date.now(), upvotes: 0 },
-        ]),
+      addAnswer: (postId, body, linkedLessonId) => {
+        const id = Crypto.randomUUID();
+        setAnswers((all) => [...all, { id, postId, body, linkedLessonId, authorId: currentUserId, createdAt: Date.now(), upvotes: 0 }]);
+        if (supabase && userId) save(supabase.from('answers').insert({ id, post_id: postId, body, linked_lesson_id: linkedLessonId ?? null }));
+      },
       toggleVote: (id) => {
         const on = !votedIds.has(id);
         setVotedIds((s) => {
@@ -248,8 +309,16 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const d = on ? 1 : -1;
         setPosts((all) => all.map((p) => (p.id === id ? { ...p, upvotes: p.upvotes + d } : p)));
         setAnswers((all) => all.map((a) => (a.id === id ? { ...a, upvotes: a.upvotes + d } : a)));
+        if (supabase && userId) {
+          save(on ? supabase.from('votes').insert({ target_id: id }) : supabase.from('votes').delete().eq('user_id', userId).eq('target_id', id));
+        }
       },
       markWatched: (lessonId) => {
+        if (watchedLessonIds.has(lessonId)) return;
+        if (watchedLessonIds.size === 0) coachNote('firstLesson');
+        const after = new Set(watchedLessonIds).add(lessonId);
+        const finished = sample.courses.find((c) => c.lessonIds.includes(lessonId) && c.lessonIds.every((l) => after.has(l)));
+        if (finished) coachNote('courseDone', finished.title);
         setWatched((s) => new Set(s).add(lessonId));
         if (supabase && userId) {
           save(supabase.from('lesson_progress').upsert({ lesson_id: lessonId }, { onConflict: 'user_id,lesson_id', ignoreDuplicates: true }));
@@ -282,7 +351,9 @@ export function useStore() {
 }
 
 // Small lookup helpers used across screens.
-export const getProfile = (id: string) => sample.profiles.find((p) => p.id === id);
+/** Live mode: every member's public profile, filled when the community loads. */
+const liveProfiles = new Map<string, Profile>();
+export const getProfile = (id: string) => liveProfiles.get(id) ?? sample.profiles.find((p) => p.id === id);
 export const getCourse = (id: string) => sample.courses.find((c) => c.id === id);
 export const getLesson = (id: string) => sample.lessons.find((l) => l.id === id);
 export const getCategory = (id: string) => sample.categories.find((c) => c.id === id);

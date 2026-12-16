@@ -86,7 +86,7 @@ export type DrillReport = {
   createdAt: number;
 };
 
-export type NotificationKind = 'answer' | 'lesson' | 'video' | 'upvote';
+export type NotificationKind = 'answer' | 'lesson' | 'video' | 'upvote' | 'coach';
 
 export type AppNotification = {
   id: string;

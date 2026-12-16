@@ -7,7 +7,6 @@ import { OneOnOne } from '../../components/OneOnOne';
 import { COACH_NAME } from '../../config';
 import { drills } from '../../data/drills';
 import { MISSES } from '../../data/questionnaire';
-import { ME_ID } from '../../data/sample';
 import { useIsDesktop } from '../../hooks/useLayout';
 import { dayKey, isCoach, useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
@@ -72,12 +71,12 @@ export default function MyGameScreen() {
 }
 
 function GameView() {
-  const { me, practiceDays, completedDrillIds, watchedLessonIds, posts } = useStore();
+  const { me, practiceDays, completedDrillIds, watchedLessonIds, posts, currentUserId } = useStore();
   const week = lastWeek();
   const today = dayKey(new Date());
   const inARow = streak(practiceDays);
   const thisWeek = week.filter((d) => practiceDays.has(dayKey(d))).length;
-  const asked = posts.filter((p) => p.authorId === ME_ID).length;
+  const asked = posts.filter((p) => p.authorId === currentUserId).length;
   const practisedToday = practiceDays.has(today);
 
   return (
