@@ -11,6 +11,12 @@ export const COACH_NAME = 'Coach Rati';
 export const COACH_PHOTO: ImageSourcePropType | null = require('../assets/coach.jpg'); // square, for round portraits
 export const COACH_PHOTO_WIDE: ImageSourcePropType | null = require('../assets/coach-wide.jpg'); // 16:9, behind videos and the Home card
 
+// Rati's welcome note, shown with his photo when a new member finishes the questionnaire.
+// {name} becomes the member's first name. Rewrite it in your own words.
+export const WELCOME_NOTE =
+  "Hey {name}, welcome to the Society. I built this so you always know what to work on next. " +
+  "Start with the plan below, do the drills, and tell the group how they go. I read the community every week. See you out there.";
+
 // 1-on-1 coaching happens on Skillest, not in this app. These links come from Rati's Skillest account.
 export const SKILLEST_BOOKING_URL = 'https://skillest.com/@ratigolf/bookings';
 export const SKILLEST_INTRO_CALL_URL = 'https://skillest.com/@ratigolf/bookings/con-L4unAbWLvGj7eSoxb';
