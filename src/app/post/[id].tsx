@@ -6,6 +6,7 @@ import { Avatar, Button, Chip, Screen, SectionHeader, StatusPill, VideoPlacehold
 import { COACH_NAME } from '../../config';
 import { lessons } from '../../data/sample';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../../state/AppStore';
+import { OneOnOne } from '../../components/OneOnOne';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function PostScreen() {
@@ -83,6 +84,8 @@ export default function PostScreen() {
           </View>
         );
       })}
+
+      {!coachMode ? <OneOnOne title="Need more than an answer?" text={`If you want ${COACH_NAME} to work on your swing with you, book 1-on-1 coaching on Skillest. Start with a free 15-minute call.`} /> : null}
 
       <SectionHeader title={coachMode ? `Answer as ${COACH_NAME}` : 'Your answer'} />
       <TextInput multiline value={draft} onChangeText={setDraft} placeholder="Share what worked for you" placeholderTextColor={colors.textMuted} style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]} />

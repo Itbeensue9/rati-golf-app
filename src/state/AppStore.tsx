@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLive, supabase } from '../lib/supabase';
 import * as sample from '../data/sample';
-import type { AppNotification, Answer, Lesson, Post, Profile, Questionnaire, Tier } from '../data/types';
+import type { AppNotification, Answer, DrillReport, Lesson, Post, Profile, Questionnaire, Tier } from '../data/types';
 
 type Store = {
   me: Profile;
@@ -46,6 +46,9 @@ type Store = {
   completedDrillIds: Set<string>;
   practiceDays: Set<string>;
   completeDrill: (id: string) => void;
+  /** Members' check-ins on drills: did it work, and any tips. */
+  drillReports: DrillReport[];
+  addDrillReport: (drillId: string, worked: boolean, body: string) => void;
   /** False until the signed-in member's profile has loaded (live mode), so the questionnaire doesn't flash. */
   profileReady: boolean;
   /** Save the welcome questionnaire, with the miss and handicap it asks for. */
@@ -69,6 +72,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // Every member starts with the welcome questionnaire, in the preview too.
   const [me, setMe] = useState<Profile>({ ...sample.profiles.find((p) => p.id === sample.ME_ID)!, onboarded: false });
   const [profileReady, setProfileReady] = useState(!isLive);
+  // Sample data for now, like the community; moves to Supabase with the community.
+  const [drillReports, setDrillReports] = useState<DrillReport[]>(sample.drillReports);
   const [posts, setPosts] = useState<Post[]>(sample.posts);
   const [answers, setAnswers] = useState<Answer[]>(sample.answers);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
@@ -187,6 +192,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }
       },
       profileReady,
+      drillReports,
+      addDrillReport: (drillId, worked, body) =>
+        setDrillReports((all) => [{ id: `dr${Date.now()}`, drillId, worked, body, authorId: sample.ME_ID, createdAt: Date.now() }, ...all]),
       completeQuestionnaire: (q, typicalMiss, handicap) => {
         setMe((m) => ({ ...m, questionnaire: q, typicalMiss, handicap, onboarded: true }));
         if (supabase && userId) {
@@ -261,7 +269,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady, profileReady],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady, profileReady, drillReports],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

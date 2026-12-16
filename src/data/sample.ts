@@ -1,6 +1,6 @@
 // SAMPLE DATA for the prototype. Everything here gets replaced by real
 // courses (from your video uploads) and real posts (from members).
-import type { Answer, AppNotification, Category, Course, Lesson, Post, Profile } from './types';
+import type { Answer, AppNotification, Category, Course, Lesson, Post, Profile, DrillReport } from './types';
 
 export const categories: Category[] = [
   { id: 'driver', name: 'Bomb Your Driver', icon: 'rocket-outline', blurb: 'Speed, launch and hitting up on it' },
@@ -230,6 +230,16 @@ export const answers: Answer[] = [
 ];
 
 // Posts the viewer hasn't opened yet (red dot in the community list).
+// SAMPLE drill check-ins so the drill pages show how the community uses them.
+const hoursAgo = (h: number) => Date.now() - h * 3600000;
+export const drillReports: DrillReport[] = [
+  { id: 'dr1', drillId: 'r-headcover', authorId: 'u1', worked: true, body: 'Hit the headcover twice, then it clicked. Ball started right and drew back for the first time in ages.', createdAt: hoursAgo(5) },
+  { id: 'dr2', drillId: 'r-headcover', authorId: 'u4', worked: false, body: 'Still blocking it right. Going to watch the lesson again and try half swings longer.', createdAt: hoursAgo(30) },
+  { id: 'dr3', drillId: 'r-headcover', authorId: 'u3', worked: true, body: 'Tip: use an empty water bottle if you don\'t want to scuff your headcover.', createdAt: hoursAgo(52) },
+  { id: 'dr4', drillId: 'r-tee-height', authorId: 'u2', worked: true, body: 'Foot powder showed I was hitting low on the face. Teed it higher and gained carry straight away.', createdAt: hoursAgo(20) },
+  { id: 'dr5', drillId: 'r-towel', authorId: 'u3', worked: true, body: 'Hit the towel 6 times in the first 10. By the end of the bucket only once.', createdAt: hoursAgo(9) },
+];
+
 export const unreadPostIds = ['p3', 'p5'];
 
 export const notifications: AppNotification[] = [

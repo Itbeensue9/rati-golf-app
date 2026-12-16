@@ -61,7 +61,7 @@ export default function Home() {
         <Pressable onPress={() => router.push('/paywall')} style={[styles.row, { marginTop: space(4), paddingVertical: space(3), gap: space(3) }]}>
           <Ionicons name="lock-open-outline" size={22} color={colors.gold} />
           <Text style={[styles.muted, { flex: 1 }]}>
-            <Text style={{ color: colors.text, fontFamily: fonts.medium }}>Unlock every course</Text> and get priority answers from {COACH_NAME}
+            <Text style={{ color: colors.text, fontFamily: fonts.medium }}>Unlock every course</Text> and the members' community
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>

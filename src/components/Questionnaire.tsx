@@ -11,6 +11,7 @@ import { MISSES, OPTIONS, startingCourseId } from '../data/questionnaire';
 import type { Questionnaire as Answers } from '../data/types';
 import { getCourse, useStore } from '../state/AppStore';
 import { colors, fonts, radius, space } from '../theme';
+import { OneOnOne } from './OneOnOne';
 import { Button, styles } from './ui';
 
 const blank: Answers = { experience: '', usualScore: '', driverCarry: '', goal: '', practiceOften: '', practicePlace: 'Range', notes: '' };
@@ -132,6 +133,7 @@ export function Questionnaire() {
             ))}
             {course ? <Button label={`Start ${course.title}`} icon="play" onPress={() => finish(() => router.navigate(`/course/${course.id}`))} style={{ marginTop: space(4) }} /> : null}
             <Button label="Go to the app" variant="ghost" onPress={() => finish(() => router.navigate('/'))} style={{ marginTop: space(3) }} />
+            <OneOnOne title="Want Rati to coach you directly?" />
           </>
         )}
       </ScrollView>

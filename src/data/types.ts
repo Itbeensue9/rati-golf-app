@@ -76,6 +76,16 @@ export type Post = {
   upvotes: number;
 };
 
+/** A member's note on how a drill went, shown on the drill page for everyone. */
+export type DrillReport = {
+  id: string;
+  drillId: string;
+  authorId: string;
+  worked: boolean;
+  body: string;
+  createdAt: number;
+};
+
 export type NotificationKind = 'answer' | 'lesson' | 'video' | 'upvote';
 
 export type AppNotification = {

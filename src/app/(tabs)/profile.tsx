@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, Segmented, StatusPill, TopBar, styles } from '../../components/ui';
+import { OneOnOne } from '../../components/OneOnOne';
 import { COACH_NAME } from '../../config';
 import { drills } from '../../data/drills';
 import { MISSES } from '../../data/questionnaire';
@@ -134,6 +135,7 @@ function GameView() {
       <ListRow left={<Ionicons name="golf-outline" size={24} color={colors.accent} />} right={<Text style={styles.metaText}>{me.typicalMiss}</Text>}>
         <Text style={styles.rowTitle}>Typical miss</Text>
       </ListRow>
+      <OneOnOne />
     </View>
   );
 }

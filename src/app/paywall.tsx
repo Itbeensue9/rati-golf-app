@@ -11,7 +11,8 @@ const perks = [
   'Every course, including the full Bomb Your Driver program',
   'New lessons added every week',
   'Post swing videos in the community',
-  `Priority answers from ${COACH_NAME}`,
+  'Practice plans and drills for the range or at home',
+  `Ask the community, with answers from ${COACH_NAME} and other members`,
 ];
 
 // Prices are placeholders. RevenueCat will show the real App Store / Play prices.
@@ -27,7 +28,7 @@ export default function Paywall() {
     <Screen edges={['bottom']}>
       <Image source={require('../../assets/logo.png')} accessibilityLabel={APP_NAME} style={{ alignSelf: 'center', width: 260, height: 105, marginBottom: space(3) }} />
       <Text style={[styles.title, { textAlign: 'center' }]}>Join {APP_NAME}</Text>
-      <Text style={[styles.muted, { textAlign: 'center', marginBottom: space(5) }]}>Hit it farther and straighter, with a coach in your pocket.</Text>
+      <Text style={[styles.muted, { textAlign: 'center', marginBottom: space(5) }]}>Hit it farther and straighter, with a coach's plan in your pocket.</Text>
       {perks.map((p) => (
         <View key={p} style={[styles.row, { marginBottom: space(3) }]}>
           <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
