@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLive, supabase } from '../lib/supabase';
 import * as sample from '../data/sample';
-import type { AppNotification, Answer, Lesson, Post, Profile, Tier } from '../data/types';
+import type { AppNotification, Answer, DrillReport, Lesson, Post, Profile, Questionnaire, Tier } from '../data/types';
 
 type Store = {
   me: Profile;
@@ -46,6 +46,15 @@ type Store = {
   completedDrillIds: Set<string>;
   practiceDays: Set<string>;
   completeDrill: (id: string) => void;
+  /** Members' check-ins on drills: did it work, and any tips. */
+  drillReports: DrillReport[];
+  addDrillReport: (drillId: string, worked: boolean, body: string) => void;
+  /** False until the signed-in member's profile has loaded (live mode), so the questionnaire doesn't flash. */
+  profileReady: boolean;
+  /** Save the welcome questionnaire, with the miss and handicap it asks for. */
+  completeQuestionnaire: (q: Questionnaire, typicalMiss: string, handicap: number | null) => void;
+  /** Show the questionnaire again, starting from the saved answers. */
+  retakeQuestionnaire: () => void;
 };
 
 /** Local date as YYYY-MM-DD, used for the practice streak. */
@@ -60,7 +69,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(!isLive);
   const [coachMode, setCoachMode] = useState(false);
-  const [me, setMe] = useState<Profile>(sample.profiles.find((p) => p.id === sample.ME_ID)!);
+  // Every member starts with the welcome questionnaire, in the preview too.
+  const [me, setMe] = useState<Profile>({ ...sample.profiles.find((p) => p.id === sample.ME_ID)!, onboarded: false });
+  const [profileReady, setProfileReady] = useState(!isLive);
+  // Sample data for now, like the community; moves to Supabase with the community.
+  const [drillReports, setDrillReports] = useState<DrillReport[]>(sample.drillReports);
   const [posts, setPosts] = useState<Post[]>(sample.posts);
   const [answers, setAnswers] = useState<Answer[]>(sample.answers);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
@@ -92,21 +105,27 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     if (!supabase || !userId) return;
     const db = supabase;
     let cancelled = false;
+    setProfileReady(false);
     (async () => {
-      const [profile, lessons, drills, days] = await Promise.all([
-        db.from('profiles').select('name, handicap, typical_miss, avatar_color').eq('id', userId).maybeSingle(),
+      const [profile, lessons, drills, days, quiz] = await Promise.all([
+        db.from('profiles').select('name, handicap, typical_miss, avatar_color, onboarded_at').eq('id', userId).maybeSingle(),
         db.from('lesson_progress').select('lesson_id'),
         db.from('drill_completions').select('drill_id'),
         db.from('practice_days').select('day'),
+        db.from('member_questionnaires').select('answers').maybeSingle(),
       ]);
       if (cancelled) return;
       if (profile.data) {
         const p = profile.data;
-        setMe((m) => ({ ...m, name: p.name, handicap: p.handicap === null ? null : Number(p.handicap), typicalMiss: p.typical_miss, avatarColor: p.avatar_color }));
+        setMe((m) => ({ ...m, name: p.name, handicap: p.handicap === null ? null : Number(p.handicap), typicalMiss: p.typical_miss, avatarColor: p.avatar_color,
+          questionnaire: (quiz.data?.answers as Questionnaire | undefined) ?? undefined, onboarded: p.onboarded_at !== null }));
       }
       setWatched(new Set((lessons.data ?? []).map((r) => r.lesson_id as string)));
       setCompletedDrills(new Set((drills.data ?? []).map((r) => r.drill_id as string)));
       setPracticeDays(new Set((days.data ?? []).map((r) => r.day as string)));
+      // If the profile couldn't load, don't block the app with the questionnaire.
+      if (!profile.data) setMe((m) => ({ ...m, onboarded: true }));
+      setProfileReady(true);
     })();
     return () => {
       cancelled = true;
@@ -172,6 +191,18 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           save(supabase.from('practice_days').upsert({ day: today }, { onConflict: 'user_id,day', ignoreDuplicates: true }));
         }
       },
+      profileReady,
+      drillReports,
+      addDrillReport: (drillId, worked, body) =>
+        setDrillReports((all) => [{ id: `dr${Date.now()}`, drillId, worked, body, authorId: sample.ME_ID, createdAt: Date.now() }, ...all]),
+      completeQuestionnaire: (q, typicalMiss, handicap) => {
+        setMe((m) => ({ ...m, questionnaire: q, typicalMiss, handicap, onboarded: true }));
+        if (supabase && userId) {
+          save(supabase.from('member_questionnaires').upsert({ answers: q, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
+          save(supabase.from('profiles').update({ typical_miss: typicalMiss, handicap, onboarded_at: new Date().toISOString() }).eq('id', userId));
+        }
+      },
+      retakeQuestionnaire: () => setMe((m) => ({ ...m, onboarded: false })),
       setTier,
       setCoachMode,
       updateMe: (patch) => {
@@ -238,7 +269,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady, profileReady, drillReports],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

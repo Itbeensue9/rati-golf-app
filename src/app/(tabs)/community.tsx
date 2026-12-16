@@ -22,7 +22,7 @@ export default function Community() {
   if (query) list = list.filter((p) => `${p.title} ${p.body}`.toLowerCase().includes(query));
 
   return (
-    <Screen>
+    <Screen tabBar>
       <TopBar action="Ask a question" onAction={() => router.push('/ask')} />
       <UnderlineTabs
         tabs={[

@@ -5,7 +5,8 @@ import { useIsDesktop } from '../hooks/useLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { COACH_NAME, COACH_PHOTO, COACH_PHOTO_WIDE } from '../config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Course, Post, Profile } from '../data/types';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../state/AppStore';
@@ -14,13 +15,17 @@ import { colors, fonts, radius, space } from '../theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
-export function Screen({ children, scroll = true, edges, maxWidth = 1120 }: { children: ReactNode; scroll?: boolean; edges?: ('top' | 'bottom')[]; maxWidth?: number }) {
+export function Screen({ children, scroll = true, edges, maxWidth = 1120, tabBar = false }: { children: ReactNode; scroll?: boolean; edges?: ('top' | 'bottom')[]; maxWidth?: number; tabBar?: boolean }) {
   const desktop = useIsDesktop();
   // On a computer, centre the content in a readable column; there is no bottom tab bar to leave room for.
   const content = desktop ? [styles.scrollContent, styles.scrollContentDesktop, { maxWidth }] : styles.scrollContent;
   return (
     <SafeAreaView style={styles.screen} edges={edges ?? ['top']}>
       {scroll ? <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">{children}</ScrollView> : children}
+      {/* On phones, fade content out under the floating tab bar so nothing shows through or below it. */}
+      {tabBar && !desktop ? (
+        <LinearGradient pointerEvents="none" colors={['rgba(10,10,10,0)', colors.bg, colors.bg]} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }} />
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -150,7 +155,7 @@ const toneColors: Record<Tone, [string, string]> = {
 /** Red unread dot with a soft glow. */
 export function Dot({ size = 10, style }: { size?: number; style?: ViewStyle }) {
   return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.alert, shadowColor: colors.alert, shadowOpacity: 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } }, style]} />
+    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.alert, shadowColor: colors.alert, shadowOpacity: 0.5, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }, style]} />
   );
 }
 
@@ -159,7 +164,7 @@ export function Badge({ count, style }: { count: number; style?: ViewStyle }) {
   if (count <= 0) return null;
   return (
     <View style={[{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.alert, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg }, style]}>
-      <Text style={{ color: colors.white, fontSize: 11, fontFamily: fonts.semibold }}>{count > 99 ? '99+' : count}</Text>
+      <Text style={{ color: colors.alertText, fontSize: 11, fontFamily: fonts.semibold }}>{count > 99 ? '99+' : count}</Text>
     </View>
   );
 }
@@ -175,7 +180,27 @@ export function StatusPill({ label, tone = 'accent' }: { label: string; tone?: T
   );
 }
 
+/** Rati's photo in a gold ring, or a gold monogram until the photo is added. */
+export function CoachPortrait({ size = 44, caption }: { size?: number; caption?: string }) {
+  return (
+    <View style={[styles.row, { gap: space(3) }]}>
+      <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: colors.accent, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldSoft }}>
+        {COACH_PHOTO ? <Image source={COACH_PHOTO} style={{ width: size, height: size }} /> : <Text style={{ color: colors.accent, fontFamily: fonts.semibold, fontSize: size * 0.42 }}>R</Text>}
+      </View>
+      {caption ? (
+        <View>
+          <Text style={{ color: colors.text, fontFamily: fonts.semibold, fontSize: 14 }}>{COACH_NAME}</Text>
+          <Text style={styles.metaText}>{caption}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export function Avatar({ profile, size = 32 }: { profile?: Profile; size?: number }) {
+  if (profile?.isCoach && COACH_PHOTO) {
+    return <Image source={COACH_PHOTO} accessibilityLabel={COACH_NAME} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: colors.accent }} />;
+  }
   const initials = (profile?.name ?? '?').split(' ').map((w) => w[0]).join('').slice(0, 2);
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: profile?.isCoach ? 2 : 0, borderColor: colors.gold }}>
@@ -184,11 +209,17 @@ export function Avatar({ profile, size = 32 }: { profile?: Profile; size?: numbe
   );
 }
 
+/** Mowing stripes, the Stripey signature, drawn across course artwork. */
+const STRIPES = [0, 1, 2, 3, 4, 5, 6, 7];
+
 /** Uniform charcoal-and-gold "artwork" used until real video thumbnails exist. */
 export function Artwork({ children, style }: { children?: ReactNode; style?: ViewStyle }) {
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline }, style]}>
       <LinearGradient colors={[colors.artTop, colors.artBottom]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}>
+        {STRIPES.map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? colors.stripe : 'transparent' }} />)}
+      </View>
       <LinearGradient colors={['rgba(201,169,110,0.18)', 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.7 }} style={StyleSheet.absoluteFill} />
       {children}
     </View>
@@ -296,11 +327,17 @@ export function PostRow({ post }: { post: Post }) {
 
 export function VideoPlaceholder({ title, locked, onPress }: { title: string; locked?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.video}>
+    <Pressable onPress={onPress} style={[styles.video, { overflow: 'hidden' }]}>
+      {COACH_PHOTO_WIDE ? (
+        <>
+          <Image source={COACH_PHOTO_WIDE} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.45)' }]} />
+        </>
+      ) : <Artwork style={StyleSheet.absoluteFill} />}
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: locked ? colors.goldSoft : colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={locked ? 'lock-closed' : 'play'} size={28} color={locked ? colors.gold : colors.accent} />
       </View>
-      <Text style={styles.videoText}>{locked ? 'Members only. Tap to unlock' : title}</Text>
+      <Text style={[styles.videoText, { color: colors.text }]}>{locked ? 'Members only. Tap to unlock' : title}</Text>
     </Pressable>
   );
 }
@@ -309,7 +346,7 @@ export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: space(4), paddingBottom: 130 },
   scrollContentDesktop: { paddingHorizontal: space(10), paddingTop: space(8), paddingBottom: space(16), width: '100%', alignSelf: 'center' },
-  title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.3 },
+  title: { color: colors.text, fontSize: 32, fontFamily: fonts.display, letterSpacing: -0.6 },
   muted: { color: colors.textMuted, fontSize: 15, lineHeight: 22, fontFamily: fonts.body },
   body: { color: colors.text, fontSize: 16, lineHeight: 25, fontFamily: fonts.body },
   link: { color: colors.accent, fontFamily: fonts.medium, fontSize: 14, letterSpacing: 0.3 },

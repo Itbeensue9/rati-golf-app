@@ -39,6 +39,20 @@ export type Profile = {
   typicalMiss: string;
   isCoach?: boolean;
   avatarColor: string;
+  /** True once the member has finished the welcome questionnaire. */
+  onboarded?: boolean;
+  questionnaire?: Questionnaire;
+};
+
+/** Answers from the welcome questionnaire every new member fills in. */
+export type Questionnaire = {
+  experience: string;
+  usualScore: string;
+  driverCarry: string;
+  goal: string;
+  practiceOften: string;
+  practicePlace: 'Range' | 'Home' | 'Both';
+  notes: string;
 };
 
 export type Answer = {
@@ -60,6 +74,16 @@ export type Post = {
   hasSwingVideo: boolean;
   createdAt: number;
   upvotes: number;
+};
+
+/** A member's note on how a drill went, shown on the drill page for everyone. */
+export type DrillReport = {
+  id: string;
+  drillId: string;
+  authorId: string;
+  worked: boolean;
+  body: string;
+  createdAt: number;
 };
 
 export type NotificationKind = 'answer' | 'lesson' | 'video' | 'upvote';

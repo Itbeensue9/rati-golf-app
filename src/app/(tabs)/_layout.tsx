@@ -56,14 +56,14 @@ export default function TabsLayout() {
           paddingTop: 8,
           paddingBottom: 10,
           borderRadius: 36,
-          backgroundColor: 'rgba(18,18,18,0.97)',
+          backgroundColor: '#121212',
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: colors.hairline,
         },
         tabBarItemStyle: { borderRadius: 30, paddingHorizontal: 0 },
-        // Red count bubbles on tabs with something new.
-        tabBarBadgeStyle: { backgroundColor: colors.alert, color: colors.white, fontFamily: fonts.semibold, fontSize: 11 },
+        // Gold count bubbles on tabs with something new.
+        tabBarBadgeStyle: { backgroundColor: colors.alert, color: colors.alertText, fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />
