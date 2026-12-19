@@ -20,3 +20,13 @@ export const WELCOME_NOTE =
 // 1-on-1 coaching happens on Skillest, not in this app. These links come from Rati's Skillest account.
 export const SKILLEST_BOOKING_URL = 'https://skillest.com/@ratigolf/bookings';
 export const SKILLEST_INTRO_CALL_URL = 'https://skillest.com/@ratigolf/bookings/con-L4unAbWLvGj7eSoxb';
+
+// Public pages Apple and Google ask for. They live on the website (site/coming-soon/).
+export const PRIVACY_URL = 'https://stripeysociety.com/privacy';
+export const TERMS_URL = 'https://stripeysociety.com/terms';
+export const SUPPORT_URL = 'https://stripeysociety.com/support';
+export const SUPPORT_EMAIL = 'rati@stripeysociety.com';
+
+// Apple's reviewer can't receive emailed sign-in codes. Only this one account signs in with a
+// password instead (create it in Supabase > Authentication > Users with a password).
+export const REVIEW_EMAIL = 'review@stripeysociety.com';

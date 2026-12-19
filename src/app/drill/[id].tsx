@@ -5,6 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles } from '../../components/ui';
 import { getDrill } from '../../data/drills';
 import { getLesson, getProfile, timeAgo, useStore } from '../../state/AppStore';
+import { ContentActions } from '../../components/ContentActions';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function DrillScreen() {
@@ -82,6 +83,7 @@ export default function DrillScreen() {
                 <Text style={styles.metaText}>{p?.handicap ?? '?'} hcp · {timeAgo(r.createdAt)}</Text>
               </View>
               <StatusPill label={r.worked ? 'It worked' : 'Still working on it'} tone={r.worked ? 'accent' : 'muted'} />
+              <ContentActions targetType="drill_report" targetId={r.id} authorId={r.authorId} />
             </View>
             {r.body ? <Text style={[styles.body, { marginTop: space(2) }]}>{r.body}</Text> : null}
           </View>
