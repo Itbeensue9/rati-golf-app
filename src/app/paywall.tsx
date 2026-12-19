@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
 import { APP_NAME, COACH_NAME } from '../config';
 import { startCheckout, webCheckoutAvailable, type Plan } from '../lib/billing';
@@ -79,6 +79,11 @@ export default function Paywall() {
       {error ? <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(3), color: colors.accent }]}>{error}</Text> : null}
       <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(3) }]}>
         {isLive ? 'Secure payment by Stripe. Cancel anytime from your profile.' : 'Demo only. No real payment happens in this prototype.'}
+      </Text>
+      <Text style={[styles.metaText, { textAlign: 'center', marginTop: space(2) }]}>
+        <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://stripeysociety.com/terms')}>Terms</Text>
+        {'  ·  '}
+        <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://stripeysociety.com/privacy')}>Privacy</Text>
       </Text>
     </Screen>
   );
