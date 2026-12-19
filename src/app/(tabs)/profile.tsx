@@ -12,7 +12,6 @@ import { drills } from '../../data/drills';
 import { MISSES } from '../../data/questionnaire';
 import { useIsDesktop } from '../../hooks/useLayout';
 import { openBillingPortal } from '../../lib/billing';
-import { isLive } from '../../lib/supabase';
 import { dayKey, isCoach, useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
 

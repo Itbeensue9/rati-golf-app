@@ -26,7 +26,7 @@ if (!live) {
   };
   execSync(`npx expo export --platform web --output-dir ${out}`, { stdio: 'inherit', env });
   // Keep the legal pages at the same addresses as before.
-  for (const page of ['privacy.html', 'terms.html', 'logo.png', 'Inter_400Regular.ttf', 'Inter_600SemiBold.ttf']) {
+  for (const page of ['privacy.html', 'terms.html', 'support.html', 'logo.png', 'Inter_400Regular.ttf', 'Inter_600SemiBold.ttf']) {
     if (existsSync(`site/coming-soon/${page}`)) cpSync(`site/coming-soon/${page}`, `${out}/${page}`);
   }
   // No 404.html on purpose: Cloudflare Pages then serves index.html for app addresses like
