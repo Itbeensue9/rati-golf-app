@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, Segmented, StatusPill, TopBar, styles } from '../../components/ui';
 import { OneOnOne } from '../../components/OneOnOne';
-import { COACH_NAME } from '../../config';
+import { COACH_NAME, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../config';
+import * as WebBrowser from 'expo-web-browser';
+import { confirmAction, notice } from '../../lib/ask';
+import { isLive } from '../../lib/supabase';
 import { drills } from '../../data/drills';
 import { MISSES } from '../../data/questionnaire';
 import { useIsDesktop } from '../../hooks/useLayout';
@@ -140,7 +143,7 @@ function GameView() {
 }
 
 function SettingsView() {
-  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds, signedInEmail, signOut, retakeQuestionnaire } = useStore();
+  const { me, updateMe, tier, setTier, coachMode, setCoachMode, posts, answers, watchedLessonIds, signedInEmail, signOut, retakeQuestionnaire, deleteAccount, currentUserId } = useStore();
   const unanswered = posts.filter((p) => !answers.some((a) => a.postId === p.id && isCoach(a.authorId))).length;
   const n = watchedLessonIds.size;
 
@@ -187,16 +190,51 @@ function SettingsView() {
         </ListRow>
       ) : null}
 
-      <SectionHeader title="Coach tools (demo)" />
-      <ListRow left={<Ionicons name="ribbon-outline" size={24} color={colors.gold} />} right={<Switch value={coachMode} onValueChange={setCoachMode} trackColor={{ true: colors.gold, false: colors.surfaceAlt }} />}>
-        <Text style={styles.rowTitle}>Coach mode</Text>
-        <Text style={styles.rowSub}>Answer as {COACH_NAME} with the gold badge</Text>
-      </ListRow>
-      {coachMode ? (
-        <ListRow left={<Ionicons name="mail-unread-outline" size={24} color={colors.gold} />} onPress={() => router.push('/coach-inbox')}>
-          <Text style={styles.rowTitle}>Coach inbox</Text>
-          <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="alert" /></View>
+      <SectionHeader title="Help and legal" />
+      {[
+        { icon: 'help-buoy-outline' as const, label: 'Help and support', url: SUPPORT_URL },
+        { icon: 'shield-checkmark-outline' as const, label: 'Privacy policy', url: PRIVACY_URL },
+        { icon: 'document-text-outline' as const, label: 'Terms of service', url: TERMS_URL },
+      ].map((l) => (
+        <ListRow key={l.url} left={<Ionicons name={l.icon} size={24} color={colors.textMuted} />} onPress={() => WebBrowser.openBrowserAsync(l.url).catch(() => {})}>
+          <Text style={styles.rowTitle}>{l.label}</Text>
         </ListRow>
+      ))}
+      {signedInEmail ? (
+        <ListRow
+          left={<Ionicons name="trash-outline" size={24} color={colors.error} />}
+          onPress={() =>
+            confirmAction(
+              'Delete your account?',
+              'This permanently deletes your account, progress, questionnaire answers, questions and answers. It cannot be undone. If you pay for a membership on the website, cancel it there first.',
+              'Delete account',
+              async () => {
+                const error = await deleteAccount();
+                notice(error ? 'Something went wrong' : 'Your account is deleted', error ?? 'Thanks for being part of the Society.');
+              },
+            )
+          }
+        >
+          <Text style={[styles.rowTitle, { color: colors.error }]}>Delete account</Text>
+          <Text style={styles.rowSub}>Remove your account and everything saved with it</Text>
+        </ListRow>
+      ) : null}
+
+      {/* Coach tools: in the live app only Rati's coach account sees these. */}
+      {!isLive || isCoach(currentUserId) ? (
+        <>
+          <SectionHeader title={isLive ? 'Coach tools' : 'Coach tools (demo)'} />
+          <ListRow left={<Ionicons name="ribbon-outline" size={24} color={colors.gold} />} right={<Switch value={coachMode} onValueChange={setCoachMode} trackColor={{ true: colors.gold, false: colors.surfaceAlt }} />}>
+            <Text style={styles.rowTitle}>Coach mode</Text>
+            <Text style={styles.rowSub}>Answer as {COACH_NAME} with the gold badge</Text>
+          </ListRow>
+          {coachMode ? (
+            <ListRow left={<Ionicons name="mail-unread-outline" size={24} color={colors.gold} />} onPress={() => router.push('/coach-inbox')}>
+              <Text style={styles.rowTitle}>Coach inbox</Text>
+              <View style={{ marginTop: 4 }}><StatusPill label={`${unanswered} waiting`} tone="alert" /></View>
+            </ListRow>
+          ) : null}
+        </>
       ) : null}
     </View>
   );

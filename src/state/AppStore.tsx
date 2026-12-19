@@ -59,6 +59,13 @@ type Store = {
   completeQuestionnaire: (q: Questionnaire, typicalMiss: string, handicap: number | null) => void;
   /** Show the questionnaire again, starting from the saved answers. */
   retakeQuestionnaire: () => void;
+  /** Permanently delete the signed-in account and everything saved with it. Returns an error message, or null when done. */
+  deleteAccount: () => Promise<string | null>;
+  /** Flag a post, answer or check-in for the coach to review. */
+  reportContent: (targetType: 'post' | 'answer' | 'drill_report', targetId: string) => void;
+  /** Hide everything from this member, now and later. */
+  blockMember: (memberId: string) => void;
+  blockedIds: Set<string>;
 };
 
 /** Local date as YYYY-MM-DD, used for the practice streak. */
@@ -94,6 +101,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // Demo: a couple of practice days already logged so the streak isn't empty.
   const [completedDrillIds, setCompletedDrills] = useState<Set<string>>(new Set(isLive ? [] : ['h-mirror-top']));
   const [practiceDays, setPracticeDays] = useState<Set<string>>(new Set(isLive ? [] : [daysAgo(1), daysAgo(2), daysAgo(4)]));
+  // Members you blocked: their posts, answers and check-ins are hidden from you.
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
 
   // Live mode: follow the saved sign-in, and sign-ins / sign-outs as they happen.
   useEffect(() => {
@@ -148,13 +157,15 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   /** Live mode: load the shared community: member names, questions, answers, upvotes and drill check-ins. */
   const loadCommunity = async (db: NonNullable<typeof supabase>, me: string) => {
-    const [people, postRows, answerRows, voteRows, reportRows] = await Promise.all([
+    const [people, postRows, answerRows, voteRows, reportRows, blockRows] = await Promise.all([
       db.from('profiles').select('id, name, handicap, typical_miss, avatar_color, is_coach'),
       db.from('posts').select('id, author_id, category_id, title, body, has_swing_video, created_at').order('created_at', { ascending: false }).limit(500),
       db.from('answers').select('id, post_id, author_id, body, linked_lesson_id, created_at'),
       db.from('votes').select('user_id, target_id'),
       db.from('drill_reports').select('id, drill_id, user_id, worked, body, created_at').order('created_at', { ascending: false }).limit(500),
+      db.from('blocked_members').select('blocked_id'),
     ]);
+    setBlockedIds(new Set((blockRows.data ?? []).map((r) => r.blocked_id as string)));
     liveProfiles.clear();
     for (const r of people.data ?? []) {
       liveProfiles.set(r.id, { id: r.id, name: r.name, handicap: r.handicap === null ? null : Number(r.handicap), typicalMiss: r.typical_miss, avatarColor: r.avatar_color, isCoach: r.is_coach });
@@ -211,13 +222,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // Live mode: you are always yourself (Rati's account is marked as coach in Supabase).
   const currentUserId = userId ?? (coachMode ? sample.COACH_ID : sample.ME_ID);
 
+  const visiblePosts = useMemo(() => (blockedIds.size ? posts.filter((p) => !blockedIds.has(p.authorId)) : posts), [posts, blockedIds]);
+  const visibleAnswers = useMemo(() => (blockedIds.size ? answers.filter((a) => !blockedIds.has(a.authorId)) : answers), [answers, blockedIds]);
+  const visibleReports = useMemo(() => (blockedIds.size ? drillReports.filter((r) => !blockedIds.has(r.authorId)) : drillReports), [drillReports, blockedIds]);
+
   const value = useMemo<Store>(
     () => ({
       me,
       tier,
       coachMode,
-      posts,
-      answers,
+      posts: visiblePosts,
+      answers: visibleAnswers,
       votedIds,
       watchedLessonIds,
       currentUserId,
@@ -245,6 +260,29 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         if (supabase) supabase.auth.signOut();
         else setSignedInEmail(null);
       },
+      deleteAccount: async () => {
+        if (!supabase) {
+          setSignedInEmail(null);
+          return null;
+        }
+        try {
+          const { error } = await supabase.rpc('delete_my_account');
+          if (error) return 'Your account could not be deleted. Please try again, or email us and we will do it for you.';
+          await supabase.auth.signOut();
+          return null;
+        } catch {
+          return "Couldn't reach the server. Check your connection and try again.";
+        }
+      },
+      reportContent: (targetType, targetId) => {
+        if (supabase && userId) save(supabase.from('content_reports').insert({ target_type: targetType, target_id: targetId }));
+      },
+      blockedIds,
+      blockMember: (memberId) => {
+        if (memberId === currentUserId) return;
+        setBlockedIds((s) => new Set(s).add(memberId));
+        if (supabase && userId) save(supabase.from('blocked_members').upsert({ blocked_id: memberId }, { onConflict: 'user_id,blocked_id', ignoreDuplicates: true }));
+      },
       authReady,
       completedDrillIds,
       practiceDays,
@@ -264,7 +302,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }
       },
       profileReady,
-      drillReports,
+      drillReports: visibleReports,
       addDrillReport: (drillId, worked, body) => {
         if (!drillReports.some((r) => r.authorId === currentUserId)) coachNote('firstCheckIn');
         const id = Crypto.randomUUID();
@@ -359,7 +397,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       openNotification: (n) => setNotifications((all) => all.map((x) => (x.id === n.id ? { ...x, read: true } : x))),
       markAllRead: () => setNotifications((all) => all.map((x) => ({ ...x, read: true }))),
     }),
-    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady, profileReady, drillReports],
+    [me, tier, coachMode, posts, answers, votedIds, watchedLessonIds, currentUserId, notifications, unreadPostIds, signedInEmail, completedDrillIds, practiceDays, userId, authReady, profileReady, drillReports, visiblePosts, visibleAnswers, visibleReports, blockedIds],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

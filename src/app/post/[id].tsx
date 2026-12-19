@@ -7,6 +7,7 @@ import { COACH_NAME } from '../../config';
 import { lessons } from '../../data/sample';
 import { getCategory, getLesson, getProfile, isCoach, timeAgo, useStore } from '../../state/AppStore';
 import { OneOnOne } from '../../components/OneOnOne';
+import { ContentActions } from '../../components/ContentActions';
 import { colors, fonts, radius, space } from '../../theme';
 
 export default function PostScreen() {
@@ -43,6 +44,7 @@ export default function PostScreen() {
           <Text style={styles.rowTitle}>{author?.name}</Text>
           <Text style={styles.metaText}>{author?.handicap} hcp · misses: {author?.typicalMiss} · {timeAgo(post.createdAt)}</Text>
         </View>
+        <ContentActions targetType="post" targetId={post.id} authorId={post.authorId} onBlocked={() => router.back()} />
       </View>
       <Text style={[styles.title, { fontSize: 24, marginTop: space(4) }]}>{post.title}</Text>
       <Text style={[styles.body, { marginTop: space(2), color: '#DCD6CC' }]}>{post.body}</Text>
@@ -65,7 +67,7 @@ export default function PostScreen() {
                 <Text style={styles.rowTitle}>{p?.name}</Text>
                 <Text style={styles.metaText}>{coach ? 'Coach' : `${p?.handicap} hcp`} · {timeAgo(a.createdAt)}</Text>
               </View>
-              {coach ? <StatusPill label="Coach answer" tone="gold" /> : null}
+              {coach ? <StatusPill label="Coach answer" tone="gold" /> : <ContentActions targetType="answer" targetId={a.id} authorId={a.authorId} />}
             </View>
             <Text style={[styles.body, { marginTop: space(3) }]}>{a.body}</Text>
             {linked ? (
