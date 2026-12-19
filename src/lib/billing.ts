@@ -1,12 +1,15 @@
-// Paying for a membership on the website, through Stripe Checkout.
-// Phones will use App Store / Google Play billing instead (coming with RevenueCat).
+// Paying for a membership through Stripe Checkout.
+// Website: the page goes to Stripe and comes back. iPhone (US App Store, which allows linking
+// to your own checkout): Stripe opens in the browser, and the app re-checks the membership
+// when the member returns. Android keeps its "coming soon" note until Google Play billing.
+import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
 
 export type Plan = 'monthly' | 'yearly';
 
-/** True where Stripe checkout is offered (the website, when connected to Supabase). */
-export const webCheckoutAvailable = Platform.OS === 'web' && !!supabase;
+/** True where Stripe checkout is offered (website and iPhone, when connected to Supabase). */
+export const webCheckoutAvailable = (Platform.OS === 'web' || Platform.OS === 'ios') && !!supabase;
 
 async function openFrom(fn: string, body?: object) {
   if (!supabase) throw new Error('Not connected.');
@@ -19,7 +22,12 @@ async function openFrom(fn: string, body?: object) {
     } catch {}
     throw new Error(data?.error ?? message);
   }
-  window.location.assign(data.url);
+  if (Platform.OS === 'web') {
+    window.location.assign(data.url);
+  } else {
+    // Resolves when the member closes the browser; the app re-checks membership on return.
+    await WebBrowser.openBrowserAsync(data.url);
+  }
 }
 
 /** Sends the signed-in member to Stripe to pay. */

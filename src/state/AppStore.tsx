@@ -5,7 +5,7 @@
 // answers, upvotes and drill check-ins) is shared between members. Membership comes from
 // Stripe on the website (memberships table); App Store / Google Play billing comes later.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { isLive, supabase } from '../lib/supabase';
 import * as Crypto from 'expo-crypto';
 import { COACH_MESSAGES, STREAK_REMINDER, fillMessage, firstName, type CoachMoment } from '../data/coachMessages';
@@ -166,8 +166,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       if (!active && triesLeft > 0) setTimeout(() => check(triesLeft - 1), 2000);
     };
     check(justJoined ? 10 : 0);
+    // On phones, checkout and the billing page open in the browser: re-check when the app comes back.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Platform.OS !== 'web') check(5);
+    });
     return () => {
       cancelled = true;
+      sub.remove();
     };
   }, [userId]);
 

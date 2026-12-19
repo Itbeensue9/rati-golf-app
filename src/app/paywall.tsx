@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { Button, Screen, styles } from '../components/ui';
 import { APP_NAME, COACH_NAME } from '../config';
 import { startCheckout, webCheckoutAvailable, type Plan } from '../lib/billing';
@@ -43,6 +43,7 @@ export default function Paywall() {
     setError('');
     try {
       await startCheckout(plan);
+      if (Platform.OS !== 'web') setBusy(false); // back from the browser
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
