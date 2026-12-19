@@ -1,15 +1,16 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { useEffect } from 'react';
+import { onNotificationTap } from '../lib/push';
 // Import only the font weights we use, so the app stays small.
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { PlayfairDisplay_400Regular_Italic } from '@expo-google-fonts/playfair-display/400Regular_Italic';
-import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display/600SemiBold';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DesktopSidebar } from '../components/DesktopSidebar';
 import { NotificationBanner } from '../components/NotificationBanner';
+import { Questionnaire } from '../components/Questionnaire';
 import { SignIn } from '../components/SignIn';
 import { useIsDesktop } from '../hooks/useLayout';
 import { isLive } from '../lib/supabase';
@@ -23,7 +24,7 @@ const theme = {
 };
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, PlayfairDisplay_600SemiBold, PlayfairDisplay_400Regular_Italic });
+  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
@@ -41,12 +42,16 @@ export default function RootLayout() {
 /** Phone: the stack with bottom tabs. Computer: sign-in first, then a sidebar beside the stack. */
 function Shell() {
   const desktop = useIsDesktop();
-  const { signedInEmail, authReady } = useStore();
+  // Tapping a push notification opens the screen it is about.
+  useEffect(() => onNotificationTap((href) => router.push(href as never)), []);
+  const { signedInEmail, authReady, me, profileReady } = useStore();
   // Preview mode keeps the prototype's behaviour (sign-in on computers only).
   // Live mode: everyone signs in, on every device, so progress follows the account.
   const gate = !signedInEmail && (desktop || isLive);
-  const signInCover = gate ? (
-    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg }}>{authReady ? <SignIn /> : null}</View>
+  // After sign-in, every member answers the welcome questionnaire once.
+  const ask = !gate && profileReady && !me.onboarded;
+  const signInCover = gate || ask ? (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg }}>{gate ? (authReady ? <SignIn /> : null) : <Questionnaire />}</View>
   ) : null;
   const stack = (
     <Stack

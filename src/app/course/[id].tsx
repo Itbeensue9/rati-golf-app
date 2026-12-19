@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Artwork, Button, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles, type IconName } from '../../components/ui';
+import { Artwork, Button, CoachPortrait, ListRow, Screen, SectionHeader, StatusPill, Thumb, styles, type IconName } from '../../components/ui';
 import { lessons } from '../../data/sample';
 import { getCategory, getCourse, useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
@@ -27,6 +27,7 @@ export default function CourseScreen() {
         <StatusPill label={course.level} tone="accent" />
         <Text style={styles.metaText}>{list.length} lessons · {total} min · {done} done</Text>
       </View>
+      <View style={{ marginTop: space(4) }}><CoachPortrait size={40} caption="Your coach for this course" /></View>
 
       <SectionHeader title="Lessons" />
       {list.map((l, i) => {

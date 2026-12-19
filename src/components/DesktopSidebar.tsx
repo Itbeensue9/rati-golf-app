@@ -59,7 +59,7 @@ export function DesktopSidebar() {
       {tier === 'free' ? (
         <Pressable onPress={() => router.push('/paywall')} style={{ borderWidth: 1, borderColor: colors.hairline, borderRadius: radius.md, padding: space(4), marginBottom: space(4) }}>
           <Text style={{ fontFamily: fonts.semibold, color: colors.text, fontSize: 14 }}>Unlock every course</Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 13, marginTop: 2 }}>Plus priority answers from Coach Rati</Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 13, marginTop: 2 }}>Plus the members' community</Text>
         </Pressable>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(2) }}>

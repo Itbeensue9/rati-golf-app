@@ -4,7 +4,9 @@ Do this once. It takes about 10 minutes.
 
 1. **Create the project.** At supabase.com, make a project called `stripey-society` in a US region.
 2. **Create the tables.** Open **SQL Editor > New query**, paste everything in
-   `migrations/0001_members_and_progress.sql`, and press **Run**.
+   `migrations/0001_members_and_progress.sql`, and press **Run**. Then do the same, one file at a time
+   and in number order, for every other file in `migrations/` (`0002_…`, `0003_…` and so on, up to the highest number).
+   When a new file is added later, run just that one.
 3. **Set up sending email (needed before members can sign in).** Supabase's built-in email only
    reaches your own team's addresses and can't be customised. Connect an email service such as
    Resend under **Authentication > Emails > SMTP Settings** (it needs a few DNS records on
