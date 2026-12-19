@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from 'react-native';
-import { APP_NAME, COACH_NAME } from '../config';
+import * as WebBrowser from 'expo-web-browser';
+import { APP_NAME, COACH_NAME, PRIVACY_URL, TERMS_URL } from '../config';
 import { useIsDesktop } from '../hooks/useLayout';
 import { signInWithProvider } from '../lib/oauth';
 import { isLive } from '../lib/supabase';
@@ -91,6 +92,12 @@ export function SignIn() {
               <Text style={{ fontFamily: fonts.medium, color: colors.text, fontSize: 15 }}>Continue with {icon === 'logo-apple' ? 'Apple' : 'Google'}</Text>
             </Pressable>
           ))}
+          <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: space(5) }}>
+            By continuing you agree to the{' '}
+            <Text style={{ color: colors.accent }} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL).catch(() => {})}>Terms of Service</Text>
+            , including the community rules, and the{' '}
+            <Text style={{ color: colors.accent }} onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {})}>Privacy Policy</Text>.
+          </Text>
           {!isLive ? (
             <Text style={{ fontFamily: fonts.body, color: colors.textMuted, fontSize: 12, marginTop: space(4) }}>
               Preview only: any email signs you in. Real accounts start once Supabase is connected.

@@ -9,7 +9,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.stripeysociety.app",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -45,6 +48,7 @@
       "eas": {
         "projectId": "c51aa228-5184-4d73-8ba1-91802e8138d8"
       }
-    }
+    },
+    "description": "Golf lessons from Coach Rati: video courses, practice drills and a members' Q&A community."
   }
 }
