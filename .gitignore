@@ -46,3 +46,6 @@ preview.html
 *.log
 .env*
 !.env.example
+
+# Cloudflare Pages build output
+out/

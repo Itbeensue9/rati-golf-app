@@ -2,9 +2,10 @@
 // Preview mode (no Supabase settings): starts from sample data and keeps changes in memory.
 // Live mode: real accounts, and your profile, watched lessons, drills and practice days are
 // saved to Supabase so they match on phone and computer, and the community (questions,
-// answers, upvotes and drill check-ins) is shared between members. Membership comes from RevenueCat later.
+// answers, upvotes and drill check-ins) is shared between members. Membership comes from
+// Stripe on the website (memberships table); App Store / Google Play billing comes later.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { isLive, supabase } from '../lib/supabase';
 import * as Crypto from 'expo-crypto';
 import { COACH_MESSAGES, STREAK_REMINDER, fillMessage, firstName, type CoachMoment } from '../data/coachMessages';
@@ -152,6 +153,35 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     })();
     return () => {
       cancelled = true;
+    };
+  }, [userId]);
+
+  // Live mode: membership. Re-checks a few times right after Stripe checkout,
+  // because Stripe tells our server a moment after the member comes back.
+  useEffect(() => {
+    if (!supabase) return;
+    if (!userId) {
+      setTier('free');
+      return;
+    }
+    const db = supabase;
+    let cancelled = false;
+    const justJoined = typeof window !== 'undefined' && window.location?.search?.includes('joined=1');
+    const check = async (triesLeft: number) => {
+      const { data } = await db.from('memberships').select('status').eq('user_id', userId).maybeSingle();
+      if (cancelled) return;
+      const active = !!data && ['active', 'trialing', 'past_due'].includes(data.status);
+      setTier(active ? 'member' : 'free');
+      if (!active && triesLeft > 0) setTimeout(() => check(triesLeft - 1), 2000);
+    };
+    check(justJoined ? 10 : 0);
+    // On phones, checkout and the billing page open in the browser: re-check when the app comes back.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Platform.OS !== 'web') check(5);
+    });
+    return () => {
+      cancelled = true;
+      sub.remove();
     };
   }, [userId]);
 

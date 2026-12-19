@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Artwork, Avatar, Button, Chip, ListRow, Screen, SectionHeader, Segmented, StatusPill, TopBar, styles } from '../../components/ui';
 import { OneOnOne } from '../../components/OneOnOne';
 import { COACH_NAME, PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '../../config';
@@ -11,8 +11,11 @@ import { isLive } from '../../lib/supabase';
 import { drills } from '../../data/drills';
 import { MISSES } from '../../data/questionnaire';
 import { useIsDesktop } from '../../hooks/useLayout';
+import { openBillingPortal } from '../../lib/billing';
 import { dayKey, isCoach, useStore } from '../../state/AppStore';
 import { colors, fonts, radius, space } from '../../theme';
+
+const alertMsg = (m: string) => (Platform.OS === 'web' ? window.alert(m) : Alert.alert(m));
 
 const misses = MISSES;
 
@@ -178,9 +181,9 @@ function SettingsView() {
           <Text style={styles.rowSub}>Unlock every course</Text>
         </ListRow>
       ) : (
-        <ListRow left={<Ionicons name="star" size={24} color={colors.gold} />} onPress={() => setTier('free')}>
+        <ListRow left={<Ionicons name="star" size={24} color={colors.gold} />} onPress={() => (isLive ? openBillingPortal().catch((e) => alertMsg(e.message)) : setTier('free'))}>
           <Text style={styles.rowTitle}>Membership</Text>
-          <Text style={styles.rowSub}>Tap to switch back to free (demo)</Text>
+          <Text style={styles.rowSub}>{isLive ? 'Manage payment or cancel' : 'Tap to switch back to free (demo)'}</Text>
         </ListRow>
       )}
       {signedInEmail ? (
