@@ -26,3 +26,7 @@ export const PRIVACY_URL = 'https://stripeysociety.com/privacy';
 export const TERMS_URL = 'https://stripeysociety.com/terms';
 export const SUPPORT_URL = 'https://stripeysociety.com/support';
 export const SUPPORT_EMAIL = 'rati@stripeysociety.com';
+
+// Apple's reviewer can't receive emailed sign-in codes. Only this one account signs in with a
+// password instead (create it in Supabase > Authentication > Users with a password).
+export const REVIEW_EMAIL = 'review@stripeysociety.com';

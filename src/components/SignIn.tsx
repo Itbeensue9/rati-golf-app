@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { APP_NAME, COACH_NAME, PRIVACY_URL, TERMS_URL } from '../config';
+import { APP_NAME, COACH_NAME, PRIVACY_URL, REVIEW_EMAIL, TERMS_URL } from '../config';
 import { useIsDesktop } from '../hooks/useLayout';
 import { signInWithProvider } from '../lib/oauth';
-import { isLive } from '../lib/supabase';
+import { isLive, supabase } from '../lib/supabase';
 import { useStore } from '../state/AppStore';
 import { colors, fonts, radius, space } from '../theme';
 
@@ -24,6 +24,16 @@ export function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const emailOk = /.+@.+\..+/.test(email.trim());
   const codeOk = /^\d{6}$/.test(code.trim());
+  // The App Store reviewer's demo account signs in with a password; everyone else gets a code.
+  const [password, setPassword] = useState('');
+  const isReview = isLive && email.trim().toLowerCase() === REVIEW_EMAIL;
+  const submitPassword = () =>
+    password && !busy &&
+    run(async () => {
+      if (!supabase) return 'Sign-in is not connected yet.';
+      const { error } = await supabase.auth.signInWithPassword({ email: REVIEW_EMAIL, password });
+      return error ? 'That password did not work.' : null;
+    });
 
   const run = async (task: () => Promise<string | null>, onOk?: () => void) => {
     setBusy(true);
@@ -64,7 +74,15 @@ export function SignIn() {
           <Text style={{ fontFamily: fonts.medium, color: colors.textMuted, fontSize: 13, marginBottom: space(2) }}>Email</Text>
           <TextInput value={email} onChangeText={setEmail} onSubmitEditing={submitEmail} placeholder="you@example.com" placeholderTextColor={colors.textMuted}
             autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={input} />
-          {primary(isLive ? 'Email me a sign-in code' : 'Continue', emailOk, submitEmail)}
+          {isReview ? (
+            <>
+              <Text style={{ fontFamily: fonts.medium, color: colors.textMuted, fontSize: 13, marginTop: space(4), marginBottom: space(2) }}>Password</Text>
+              <TextInput value={password} onChangeText={setPassword} onSubmitEditing={submitPassword} secureTextEntry autoCapitalize="none" autoComplete="password" style={input} />
+              {primary('Sign in', !!password, submitPassword)}
+            </>
+          ) : (
+            primary(isLive ? 'Email me a sign-in code' : 'Continue', emailOk, submitEmail)
+          )}
         </>
       ) : (
         <>
