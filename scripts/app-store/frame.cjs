@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 const caps = [
-  ['01-home', 'Golf lessons from Coach Rati', 'Courses, drills and answers in one place'],
+  ['01-home', 'Video lessons from Coach Rati', 'Courses, drills and answers in one place'],
   ['02-plan', 'A plan built for your swing', 'Answer 7 quick questions. Get your starting plan.'],
   ['03-course', 'Add 20 yards off the tee', 'Start with the flagship Bomb Your Driver course'],
   ['05-post', 'Ask. Coach Rati answers.', 'Post your swing and get real feedback'],
